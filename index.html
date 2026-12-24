@@ -208,6 +208,7 @@
     <div class="nav">
       <button class="duo-btn" data-tab="practice" type="button">Практика</button>
       <button class="duo-btn ghost" data-tab="vocab" type="button">Словарь</button>
+      <button class="duo-btn ghost" data-tab="tenses" type="button">Времена</button>
       <button class="duo-btn ghost" data-tab="stats" type="button">Прогресс</button>
     </div>
 
@@ -244,6 +245,13 @@
         </div>
         <div class="muted" id="vocabStatus" style="margin-top:8px;">Слова и фразы переводятся автоматически (с ручной правкой при необходимости).</div>
         <div id="vocabList"></div>
+      </div>
+    </section>
+
+    <section id="tab-tenses" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Времена английского языка</h3>
+        <div id="tensesCards"></div>
       </div>
     </section>
 
@@ -288,6 +296,41 @@
         hint: "Подсказка по времени: Present Continuous — действие прямо сейчас: am / is / are + глагол с окончанием -ing."
       }
     };
+
+    const TENSE_GUIDES = [
+      {
+        key: "present_simple",
+        title: "Present Simple",
+        formula: "I/you/we/they + V · he/she/it + V-s / -es",
+        markers: "every day, usually, often, always",
+        rule: "Регулярные действия и факты. В утверждении с he/she/it добавляется -s/-es.",
+        example: "She drinks coffee every morning."
+      },
+      {
+        key: "past_simple",
+        title: "Past Simple",
+        formula: "V2 (неправильный) или V-ed (правильный)",
+        markers: "yesterday, last week, ago, in 2020",
+        rule: "Завершённое действие в прошлом без связи с настоящим.",
+        example: "Yesterday we watched a movie."
+      },
+      {
+        key: "future_simple",
+        title: "Future Simple",
+        formula: "will + V",
+        markers: "tomorrow, next week, soon, later",
+        rule: "Решение в момент речи, обещание или прогноз.",
+        example: "Tomorrow I will call you."
+      },
+      {
+        key: "present_continuous",
+        title: "Present Continuous",
+        formula: "am / is / are + V-ing",
+        markers: "now, right now, at the moment, look!",
+        rule: "Процесс прямо в момент речи или временная ситуация.",
+        example: "Look! The cat is sleeping."
+      }
+    ];
 
     const QUESTIONS = {
       present_simple: [
@@ -459,6 +502,22 @@
       });
     }
 
+    function renderTenseGuides() {
+      const box = document.getElementById("tensesCards");
+      if (!box) return;
+      box.innerHTML = TENSE_GUIDES.map(t => `
+        <div class="vocab-item" style="display:block; margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <strong>${escapeHtml(t.title)}</strong>
+            <span class="muted">${escapeHtml(t.formula)}</span>
+          </div>
+          <div style="margin-top:6px;">${escapeHtml(t.rule)}</div>
+          <div class="muted" style="margin-top:4px;">Маркеры: ${escapeHtml(t.markers)}</div>
+          <div class="muted" style="margin-top:4px;">Пример: <em>${escapeHtml(t.example)}</em></div>
+        </div>
+      `).join("");
+    }
+
     window.editVocab = function(idx) {
       const current = state.vocab[idx];
       const nextTr = prompt("Введи перевод:", current.ru);
@@ -490,7 +549,7 @@
     document.querySelectorAll("[data-tab]").forEach(btn => {
       btn.onclick = () => {
         const tab = btn.dataset.tab;
-        ["practice", "vocab", "stats"].forEach(t => {
+        ["practice", "vocab", "tenses", "stats"].forEach(t => {
           document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
         });
         document.querySelectorAll("[data-tab]").forEach(b => {
@@ -551,6 +610,7 @@
     }
 
     applyTheme();
+    renderTenseGuides();
     updateHeader();
     renderVocab();
     buildQueue();
