@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="English Flow" />
+  <title>English Flow</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #283548;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --primary: #6366f1;
+      --blue: #2563eb;
+      --green: #10b981;
+      --orange: #f97316;
+      --red: #ef4444;
+      --slate: #475569;
+      --purple: #8b5cf6;
+      --radius: 20px;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: rgba(15, 23, 42, 0.08);
+      --shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top, 16px) 18px env(safe-area-inset-bottom, 32px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0 4px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0 4px;
+    }
+
+    .btn-back {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-back:active { transform: scale(0.95); }
+    .page-title { font-size: 22px; font-weight: 800; flex: 1; }
+
+    .streak-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .streak-top { display: flex; justify-content: space-between; align-items: center; }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(249, 115, 22, 0.16);
+      color: var(--orange);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .xp-text { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f97316, #facc15);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .menu-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 2px; }
+
+    .menu-btn {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .menu-btn:active { transform: scale(0.98); background: var(--surface-hover); }
+
+    .icon-box {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .icon-blue { background: var(--blue); }
+    .icon-green { background: var(--green); }
+    .icon-purple { background: var(--purple); }
+    .icon-slate { background: var(--slate); }
+
+    .menu-btn-info { flex: 1; }
+    .menu-btn-title { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+    .menu-btn-desc { font-size: 12.5px; color: var(--text-muted); }
+    .chevron { font-size: 20px; color: var(--text-muted); }
+
+    /* Mode Selector Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 5px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      line-height: 1.25;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Tense Tabs */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 11px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .cards-list { display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; }
+
+    .tense-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tense-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .tense-name { font-size: 19px; font-weight: 800; }
+    .tense-ru-name { font-size: 12px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+    .tense-tag {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      background: rgba(37, 99, 235, 0.18); color: #60a5fa; white-space: nowrap;
+    }
+    body.light .tense-tag { color: #1d4ed8; }
+    .tense-tag.past { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
+    .tense-tag.future { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+
+    .tense-when { font-size: 14px; line-height: 1.5; }
+    .section-label {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 6px;
+    }
+    .formulas-grid { display: flex; flex-direction: column; gap: 8px; }
+    .formula-block {
+      background: rgba(148, 163, 184, 0.09); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .formula-top { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .f-sign {
+      width: 22px; height: 22px; border-radius: 7px; display: inline-flex;
+      align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+    }
+    .f-plus { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+    .f-minus { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+    .f-quest { background: rgba(99, 102, 241, 0.25); color: #818cf8; }
+    .pronoun-branches { display: flex; flex-direction: column; gap: 5px; }
+    .branch-row { display: grid; grid-template-columns: 118px 1fr; align-items: center; gap: 8px; font-size: 12.5px; }
+    .branch-who {
+      background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 8px; font-weight: 700; text-align: center;
+    }
+    body.light .branch-who { background: rgba(15, 23, 42, 0.05); }
+    .branch-verb {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(99, 102, 241, 0.14); border-radius: 8px; padding: 5px 9px; font-weight: 600;
+    }
+    .markers-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .marker-chip {
+      font-size: 12px; font-weight: 600; padding: 4px 10px;
+      border-radius: 999px; background: rgba(148, 163, 184, 0.14);
+    }
+    .examples-box {
+      background: rgba(148, 163, 184, 0.07); border-radius: 12px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .ex-en { font-size: 14px; font-weight: 700; }
+    .ex-ru { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .tip-box {
+      font-size: 13px; line-height: 1.45; background: rgba(99, 102, 241, 0.12);
+      border-left: 3px solid var(--primary); padding: 10px 12px; border-radius: 0 10px 10px 0;
+    }
+
+    /* Filter */
+    .filter-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .filter-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+    .filter-actions { display: flex; gap: 8px; }
+    .mini-btn {
+      border: 1px solid var(--border); background: rgba(148, 163, 184, 0.12);
+      color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chips-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tense-chip {
+      border: 1px solid var(--border); background: rgba(148, 163, 184, 0.08);
+      color: var(--text-muted); border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tense-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* Quiz & Reading Cards */
+    .quiz-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .quiz-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .quiz-tense-badge {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18); color: #a5b4fc;
+    }
+    body.light .quiz-tense-badge { color: #4338ca; }
+    .quiz-prompt { font-size: 19px; font-weight: 700; line-height: 1.4; text-align: center; padding: 6px 0; }
+
+    .reading-passage {
+      background: rgba(148, 163, 184, 0.09);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--text);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .reading-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #818cf8;
+    }
+
+    .selectable-text {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .option-btn {
+      width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.1); color: var(--text); font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    .option-btn.correct { background: rgba(16, 185, 129, 0.22); border-color: var(--green); color: #34d399; }
+    .option-btn.wrong { background: rgba(239, 68, 68, 0.22); border-color: var(--red); color: #f87171; }
+    .feedback { text-align: center; font-size: 14px; font-weight: 700; min-height: 20px; }
+    .hint-box {
+      font-size: 13px; color: var(--text-muted); background: rgba(148, 163, 184, 0.08);
+      padding: 10px 12px; border-radius: 12px; text-align: center; line-height: 1.45;
+    }
+    .btn-next {
+      width: 100%; padding: 14px; border-radius: 14px; border: none;
+      background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; display: none;
+    }
+
+    /* Vocabulary Grid (inspired by user's screenshot) */
+    .vocab-section-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .vocab-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .vocab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+    }
+
+    .vocab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .vocab-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #34d399;
+    }
+
+    .vocab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .vocab-speak {
+      border: none;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+      border-radius: 8px;
+      width: 26px;
+      height: 26px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vocab-word {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .vocab-trans {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .vocab-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .vocab-del {
+      border: none;
+      background: transparent;
+      color: #f87171;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Floating Selection Button */
+    #selection-fab {
+      position: fixed;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #4f46e5;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.45);
+      cursor: pointer;
+      transform: translate(-50%, -100%);
+    }
+
+    /* Settings */
+    .settings-list {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+    }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px; border-bottom: 1px solid var(--border); gap: 12px;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-title { font-size: 15px; font-weight: 600; }
+    .setting-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px; cursor: pointer; transition: 0.2s;
+    }
+    .slider::before {
+      content: ""; position: absolute; height: 22px; width: 22px;
+      left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    input:checked + .slider { background: var(--primary); }
+    input:checked + .slider::before { transform: translateX(20px); }
+    select {
+      background: rgba(148, 163, 184, 0.15); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+      font-size: 14px; font-weight: 600; outline: none;
+    }
+    .btn-danger {
+      width: 100%; padding: 14px; border-radius: 16px;
+      border: 1px solid rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.1);
+      color: #f87171; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+  
+    .account-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .account-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .auth-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .auth-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .install-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(37, 99, 235, 0.22));
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .install-title { font-size: 14px; font-weight: 800; }
+    .install-text { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+
+  </style>
+</head>
+<body>
+  <button id="selection-fab" onclick="addSelectedWordToVocab()">＋ <span id="ui-fab-add">В словник</span></button>
+
+  <div class="app-shell">
+
+    <section id="screen-menu" class="screen active">
+      <div class="header">
+        <div class="brand">
+          <div class="logo-badge">EF</div>
+          <div>
+            <div class="brand-title">English Flow</div>
+            <div class="brand-sub" id="ui-brand-sub">Учи английский каждый день</div>
+          </div>
+        </div>
+        <button class="account-pill" id="btn-account-pill" onclick="openScreen('account')">👤 <span id="ui-account-pill">Аккаунт</span></button>
+      </div>
+
+      <div class="streak-card">
+        <div class="streak-top">
+          <div class="streak-pill">🔥 <span id="streak-count">1</span> <span id="ui-days">дн.</span></div>
+          <div class="xp-text"><span id="xp-today">0</span> / <span id="xp-goal">30</span> XP</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="xp-bar"></div>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <button class="menu-btn" onclick="openScreen('tenses')">
+          <div class="icon-box icon-blue">⏱️</div>
+          <div class="menu-btn-info">
+            <div class="menu-btn-title" id="ui-menu-tenses">Времена</div>
+            <div class="menu-btn-desc" id="ui-menu-tenses-desc">Шпаргалка по местоимениям и формам</div>
+          </div>
+          <div class="chevron">›</div>
+        </button>
+
+        <button class="menu-btn" onclick="openScreen('tasks')">
+          <div class="icon-box icon-green">✅</div>
+          <div class="menu-btn-info">
+            <div class="menu-btn-title" id="ui-menu-tasks">Задания</div>
+            <div class="menu-btn-desc" id="ui-menu-tasks-desc">Грамматика, перевод слов, чтение</div>
+          </div>
+          <div class="chevron">›</div>
+        </button>
+
+        <button class="menu-btn" onclick="openScreen('vocab')">
+          <div class="icon-box icon-purple">📖</div>
+          <div class="menu-btn-info">
+            <div class="menu-btn-title" id="ui-menu-vocab">Словник</div>
+            <div class="menu-btn-desc" id="ui-menu-vocab-desc">Сохранённые слова и перевод</div>
+          </div>
+          <div class="chevron">›</div>
+        </button>
+
+        <button class="menu-btn" onclick="openScreen('settings')">
+          <div class="icon-box icon-slate">⚙️</div>
+          <div class="menu-btn-info">
+            <div class="menu-btn-title" id="ui-menu-settings">Настройки</div>
+            <div class="menu-btn-desc" id="ui-menu-settings-desc">Язык, тема, звук и цель</div>
+          </div>
+          <div class="chevron">›</div>
+        </button>
+      </div>
+
+      <div class="install-banner" id="install-banner">
+        <div class="install-title" id="ui-install-title">📲 Установить как приложение (без строки Chrome)</div>
+        <div class="install-text" id="ui-install-text">На Android / Chrome: меню ⋮ → «Добавить на главный экран» или «Установить приложение». На iPhone / Safari: «Поделиться» → «На экран „Домой“».</div>
+        <button class="btn-primary" id="btn-install-pwa" style="display:none;" onclick="installPWA()">Установить приложение</button>
+      </div>
+    </section>
+
+    <section id="screen-tenses" class="screen">
+      <div class="top-bar">
+        <button class="btn-back" onclick="openScreen('menu')">‹</button>
+        <div class="page-title" id="ui-title-tenses">Времена</div>
+      </div>
+
+      <div class="tabs-bar">
+        <button class="tab-btn active" id="tab-present" onclick="switchTenseTab('present')">Present</button>
+        <button class="tab-btn" id="tab-past" onclick="switchTenseTab('past')">Past</button>
+        <button class="tab-btn" id="tab-future" onclick="switchTenseTab('future')">Future</button>
+      </div>
+
+      <div class="cards-list selectable-text" id="tenses-list"></div>
+    </section>
+
+    <section id="screen-tasks" class="screen">
+      <div class="top-bar">
+        <button class="btn-back" onclick="openScreen('menu')">‹</button>
+        <div class="page-title" id="ui-title-tasks">Задания</div>
+      </div>
+
+      <div class="mode-tabs">
+        <button class="mode-btn active" id="mode-grammar" onclick="switchTaskMode('grammar')">Грамматика</button>
+        <button class="mode-btn" id="mode-translate" onclick="switchTaskMode('translate')">Перевод слов</button>
+        <button class="mode-btn" id="mode-reading" onclick="switchTaskMode('reading')">Чтение текста</button>
+      </div>
+
+      <div id="grammar-controls">
+        <div class="filter-card">
+          <div class="filter-header">
+            <span id="ui-filter-label">Времена для теста</span>
+            <div class="filter-actions">
+              <button class="mini-btn" id="btn-select-all" onclick="selectAllTenses()">Все</button>
+              <button class="mini-btn" id="btn-reset-filter" onclick="resetFilterDefault()">Базовые</button>
+            </div>
+          </div>
+          <div class="chips-grid" id="tense-chips"></div>
+        </div>
+      </div>
+
+      <div class="quiz-card" id="task-card">
+        <div class="quiz-meta">
+          <span id="quiz-progress">Вопрос 1 / 1</span>
+          <span class="quiz-tense-badge" id="quiz-tense-badge">Present Simple</span>
+          <span id="quiz-reward">+10 XP</span>
+        </div>
+
+        <div id="reading-box" class="reading-passage" style="display:none;"></div>
+
+        <div class="quiz-prompt selectable-text" id="quiz-prompt">...</div>
+        <div class="options-list" id="quiz-options"></div>
+        <div class="feedback" id="quiz-feedback"></div>
+        <div class="hint-box" id="quiz-hint"></div>
+        <button class="btn-next" id="btn-next" onclick="nextTask()">Следующий вопрос →</button>
+      </div>
+    </section>
+
+    <section id="screen-vocab" class="screen">
+      <div class="top-bar">
+        <button class="btn-back" onclick="openScreen('menu')">‹</button>
+        <div class="page-title" id="ui-title-vocab">Словник</div>
+      </div>
+
+      <div class="hint-box" id="ui-vocab-tip">
+        Выдели любое английское слово в текстах, примерах или заданиях — появится кнопка добавления в словник.
+      </div>
+
+      <div class="vocab-section-title">
+        <span id="ui-vocab-today">Сегодня</span>
+        <span class="vocab-count" id="vocab-count">0 слов</span>
+      </div>
+
+      <div class="vocab-grid" id="vocab-grid"></div>
+    </section>
+
+    <section id="screen-settings" class="screen">
+      <div class="top-bar">
+        <button class="btn-back" onclick="openScreen('menu')">‹</button>
+        <div class="page-title" id="ui-title-settings">Настройки</div>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-row">
+          <div>
+            <div class="setting-title" id="ui-lang-title">Язык интерфейса</div>
+            <div class="setting-sub" id="ui-lang-sub">Русский или украинский</div>
+          </div>
+          <select id="select-lang" onchange="updateSettings()">
+            <option value="ru">Русский</option>
+            <option value="uk">Українська</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title" id="ui-dark-title">Тёмная тема</div>
+            <div class="setting-sub" id="ui-dark-sub">Комфорт для глаз вечером</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-dark" onchange="updateSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title" id="ui-sound-title">Звуковые эффекты</div>
+            <div class="setting-sub" id="ui-sound-sub">Сигналы при ответах</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-sound" onchange="updateSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title" id="ui-goal-title">Цель на день</div>
+            <div class="setting-sub" id="ui-goal-sub">Сколько XP набирать ежедневно</div>
+          </div>
+          <select id="select-goal" onchange="updateSettings()">
+            <option value="20">20 XP</option>
+            <option value="30">30 XP</option>
+            <option value="50">50 XP</option>
+            <option value="100">100 XP</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-danger" id="btn-reset-progress" onclick="resetProgress()">Сбросить весь прогресс</button>
+    </section>
+
+
+    <section id="screen-account" class="screen">
+      <div class="top-bar">
+        <button class="btn-back" onclick="openScreen('menu')">‹</button>
+        <div class="page-title" id="ui-title-account">Аккаунт</div>
+      </div>
+
+      <div class="account-card" id="account-logged-out">
+        <div class="setting-title" id="ui-auth-title">Вход или регистрация</div>
+        <div class="setting-sub" id="ui-auth-sub">Прогресс, XP, словник и настройки привяжутся к профилю на этом устройстве.</div>
+        <input class="auth-input" type="text" id="auth-username" placeholder="Имя пользователя (например, alex)" autocomplete="username" />
+        <input class="auth-input" type="password" id="auth-password" placeholder="Пароль" autocomplete="current-password" />
+        <div class="auth-row">
+          <button class="btn-primary" id="btn-login" onclick="loginAccount()">Войти</button>
+          <button class="btn-secondary" id="btn-register" onclick="registerAccount()">Создать аккаунт</button>
+        </div>
+        <div class="feedback" id="auth-feedback"></div>
+      </div>
+
+      <div class="account-card" id="account-logged-in" style="display:none;">
+        <div class="setting-title">👤 <span id="account-active-name"></span></div>
+        <div class="setting-sub" id="ui-account-saved">Прогресс автоматически сохраняется в профиле.</div>
+        <div class="auth-row">
+          <button class="btn-secondary" id="btn-export-backup" onclick="exportBackup()">Экспорт JSON</button>
+          <button class="btn-danger" style="margin-top:0;" id="btn-logout" onclick="logoutAccount()">Выйти</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const DICTIONARY = {
+      mistake: { ru: "ошибка", uk: "помилка" },
+      mission: { ru: "миссия, задача", uk: "місія, завдання" },
+      "on time": { ru: "вовремя", uk: "вчасно" },
+      "wake up": { ru: "просыпаться", uk: "прокидатися" },
+      chimney: { ru: "дымоход, труба", uk: "комин" },
+      map: { ru: "карта", uk: "мапа" },
+      elf: { ru: "эльф", uk: "ельф" },
+      reindeer: { ru: "северный олень", uk: "північний олень" },
+      sleigh: { ru: "сани", uk: "сани" },
+      beneficial: { ru: "полезный, выгодный", uk: "корисний, вигідний" },
+      decision: { ru: "решение", uk: "рішення" },
+      habit: { ru: "привычка", uk: "звичка" },
+      schedule: { ru: "расписание", uk: "розклад" },
+      journey: { ru: "путешествие", uk: "подорож" },
+      arrive: { ru: "прибывать", uk: "прибувати" },
+      finish: { ru: "заканчивать", uk: "завершувати" },
+      prepare: { ru: "готовить", uk: "готувати" },
+      improve: { ru: "улучшать", uk: "покращувати" },
+      neighbor: { ru: "сосед", uk: "сусід" },
+      forest: { ru: "лес", uk: "ліс" },
+      village: { ru: "деревня", uk: "село" },
+      discover: { ru: "открывать", uk: "відкривати" }
+    };
+
+    const I18N = {
+      ru: {
+        brandSub: "Учи английский каждый день",
+        days: "дн.",
+        menuTenses: "Времена",
+        menuTensesDesc: "Шпаргалка по местоимениям и формам",
+        menuTasks: "Задания",
+        menuTasksDesc: "Грамматика, перевод слов, чтение",
+        menuVocab: "Словник",
+        menuVocabDesc: "Сохранённые слова и перевод",
+        menuSettings: "Настройки",
+        menuSettingsDesc: "Язык, тема, звук и цель",
+        titleTenses: "Времена",
+        titleTasks: "Задания",
+        titleVocab: "Словник",
+        titleSettings: "Настройки",
+        modeGrammar: "Грамматика",
+        modeTranslate: "Перевод слов",
+        modeReading: "Чтение текста",
+        filterLabel: "Времена для теста",
+        selectAll: "Все",
+        resetFilter: "Базовые",
+        questionOf: (i, n) => `Вопрос ${i} / ${n}`,
+        nextQuestion: "Следующий вопрос →",
+        correct: (xp) => `Верно! +${xp} XP`,
+        wrong: "Не совсем, попробуй ещё раз",
+        hintPrefix: "Подсказка: ",
+        tipLabel: "Подсказка:",
+        formulasLabel: "Формулы по местоимениям",
+        plusLabel: "Утверждение",
+        minusLabel: "Отрицание",
+        questLabel: "Вопрос",
+        markersLabel: "Слова-маркеры",
+        examplesLabel: "Примеры",
+        allPronouns: "Все местоимения",
+        allPlusAux: "Все",
+        langTitle: "Язык интерфейса",
+        langSub: "Русский или украинский",
+        darkTitle: "Тёмная тема",
+        darkSub: "Комфорт для глаз вечером",
+        soundTitle: "Звуковые эффекты",
+        soundSub: "Сигналы при ответах",
+        goalTitle: "Цель на день",
+        goalSub: "Сколько XP набирать ежедневно",
+        resetProgress: "Сбросить весь прогресс",
+        resetConfirm: "Сбросить XP и прогресс вопросов?",
+        noQuestions: "Выберите хотя бы одно время выше, чтобы начать тест.",
+        vocabTip: "Выдели любое английское слово в текстах, примерах или заданиях — появится кнопка добавления в словник.",
+        vocabToday: "Сегодня",
+        wordsCount: (n) => `${n} слов`,
+        vocabNew: "Новое",
+        vocabDelete: "Удалить",
+        fabAdd: "В словник",
+        addedToVocab: (w) => `Добавлено в словник: ${w}`
+      },
+      uk: {
+        brandSub: "Вчи англійську щодня",
+        days: "дн.",
+        menuTenses: "Часи",
+        menuTensesDesc: "Шпаргалка за займенниками та формами",
+        menuTasks: "Завдання",
+        menuTasksDesc: "Граматика, переклад слів, читання",
+        menuVocab: "Словник",
+        menuVocabDesc: "Збережені слова та переклад",
+        menuSettings: "Налаштування",
+        menuSettingsDesc: "Мова, тема, звук і мета",
+        titleTenses: "Часи",
+        titleTasks: "Завдання",
+        titleVocab: "Словник",
+        titleSettings: "Налаштування",
+        modeGrammar: "Граматика",
+        modeTranslate: "Переклад слів",
+        modeReading: "Читання тексту",
+        filterLabel: "Часи для тесту",
+        selectAll: "Усі",
+        resetFilter: "Базові",
+        questionOf: (i, n) => `Запитання ${i} / ${n}`,
+        nextQuestion: "Наступне запитання →",
+        correct: (xp) => `Правильно! +${xp} XP`,
+        wrong: "Не зовсім, спробуй ще раз",
+        hintPrefix: "Підказка: ",
+        tipLabel: "Підказка:",
+        formulasLabel: "Формули за займенниками",
+        plusLabel: "Ствердження",
+        minusLabel: "Заперечення",
+        questLabel: "Запитання",
+        markersLabel: "Слова-маркери",
+        examplesLabel: "Приклади",
+        allPronouns: "Усі займенники",
+        allPlusAux: "Усі",
+        langTitle: "Мова інтерфейсу",
+        langSub: "Українська або російська",
+        darkTitle: "Темна тема",
+        darkSub: "Комфорт для очей увечері",
+        soundTitle: "Звукові ефекти",
+        soundSub: "Сигнали під час відповідей",
+        goalTitle: "Мета на день",
+        goalSub: "Скільки XP набирати щодня",
+        resetProgress: "Скинути весь прогрес",
+        resetConfirm: "Скинути XP та прогрес запитань?",
+        noQuestions: "Оберіть принаймні один час вище, щоб розпочати тест.",
+        vocabTip: "Виділи будь-яке англійське слово в текстах, прикладах чи завданнях — з'явиться кнопка додавання до словника.",
+        vocabToday: "Сьогодні",
+        wordsCount: (n) => `${n} слів`,
+        vocabNew: "Нове",
+        vocabDelete: "Видалити",
+        fabAdd: "У словник",
+        addedToVocab: (w) => `Додано до словника: ${w}`
+      }
+    };
+
+    const TENSE_LABELS = {
+      present_simple: "Present Simple",
+      present_continuous: "Present Continuous",
+      present_perfect: "Present Perfect",
+      present_perfect_continuous: "Present Perfect Cont.",
+      past_simple: "Past Simple",
+      past_continuous: "Past Continuous",
+      past_perfect: "Past Perfect",
+      future_simple: "Future Simple",
+      going_to: "Be going to",
+      future_continuous: "Future Continuous",
+      future_perfect: "Future Perfect"
+    };
+
+    const TENSES_DATA = {
+      present: [
+        {
+          id: "present_simple",
+          name: "Present Simple",
+          ruName: { ru: "Настоящее простое", uk: "Теперішній простий" },
+          tag: { ru: "Факты и привычки", uk: "Факти і звички" },
+          when: { ru: "Регулярные действия, привычки, расписания и факты.", uk: "Регулярні дії, звички, розклади та факти." },
+          branches: {
+            plus: [{ who: "I, We, You, They", verb: "work" }, { who: "He, She, It", verb: "works (V + -s/-es)" }],
+            minus: [{ who: "I, We, You, They", verb: "don't work" }, { who: "He, She, It", verb: "doesn't work" }],
+            quest: [{ who: "Do + I/we/you/they", verb: "work?" }, { who: "Does + he/she/it", verb: "work?" }]
+          },
+          markers: ["always", "usually", "often", "every day"],
+          examples: [{ en: "She wakes up on time every morning.", ru: "Она просыпается вовремя каждое утро.", uk: "Вона прокидається вчасно щоранку." }],
+          tip: { ru: "В утверждении с He/She/It ставим -s.", uk: "У ствердженні з He/She/It додаємо -s." }
+        },
+        {
+          id: "present_continuous",
+          name: "Present Continuous",
+          ruName: { ru: "Настоящее длительное", uk: "Теперішній тривалий" },
+          tag: { ru: "Прямо сейчас", uk: "Просто зараз" },
+          when: { ru: "Действие происходит прямо в момент речи.", uk: "Дія відбувається просто під час мовлення." },
+          branches: {
+            plus: [{ who: "I", verb: "am working" }, { who: "He, She, It", verb: "is working" }, { who: "We, You, They", verb: "are working" }],
+            minus: [{ who: "I", verb: "am not working" }, { who: "He, She, It", verb: "isn't working" }, { who: "We, You, They", verb: "aren't working" }],
+            quest: [{ who: "Am I", verb: "working?" }, { who: "Is he/she/it", verb: "working?" }, { who: "Are we/you/they", verb: "working?" }]
+          },
+          markers: ["now", "right now", "at the moment"],
+          examples: [{ en: "The elf is checking the map right now.", ru: "Эльф прямо сейчас проверяет карту.", uk: "Ельф просто зараз перевіряє мапу." }],
+          tip: { ru: "Не забывай am/is/are перед V-ing.", uk: "Не забувай am/is/are перед V-ing." }
+        },
+        {
+          id: "present_perfect",
+          name: "Present Perfect",
+          ruName: { ru: "Настоящее совершённое", uk: "Теперішній доконаний" },
+          tag: { ru: "Результат к сейчас", uk: "Результат дотепер" },
+          when: { ru: "Результат виден сейчас или жизненный опыт.", uk: "Результат видно зараз або життєвий досвід." },
+          branches: {
+            plus: [{ who: "I, We, You, They", verb: "have worked (V3)" }, { who: "He, She, It", verb: "has worked (V3)" }],
+            minus: [{ who: "I, We, You, They", verb: "haven't worked" }, { who: "He, She, It", verb: "hasn't worked" }],
+            quest: [{ who: "Have + I/we/you/they", verb: "worked?" }, { who: "Has + he/she/it", verb: "worked?" }]
+          },
+          markers: ["already", "yet", "just", "ever"],
+          examples: [{ en: "We have already finished the mission.", ru: "Мы уже закончили миссию.", uk: "Ми вже завершили місію." }],
+          tip: { ru: "Для точного времени в прошлом — Past Simple.", uk: "Для точного часу в минулому — Past Simple." }
+        },
+        {
+          id: "present_perfect_continuous",
+          name: "Present Perfect Continuous",
+          ruName: { ru: "Настоящее совершённо-длительное", uk: "Теперішній доконано-тривалий" },
+          tag: { ru: "Как долго длится", uk: "Як довго триває" },
+          when: { ru: "Началось в прошлом и всё ещё длится.", uk: "Розпочалося в минулому й досі триває." },
+          branches: {
+            plus: [{ who: "I, We, You, They", verb: "have been working" }, { who: "He, She, It", verb: "has been working" }],
+            minus: [{ who: "I, We, You, They", verb: "haven't been working" }, { who: "He, She, It", verb: "hasn't been working" }],
+            quest: [{ who: "Have + I/we/you/they", verb: "been working?" }, { who: "Has + he/she/it", verb: "been working?" }]
+          },
+          markers: ["for 2 hours", "since morning"],
+          examples: [{ en: "They have been preparing all morning.", ru: "Они готовятся всё утро.", uk: "Вони готуються увесь ранок." }],
+          tip: { ru: "Фокус на длительности процесса.", uk: "Акцент на тривалості процесу." }
+        }
+      ],
+      past: [
+        {
+          id: "past_simple",
+          name: "Past Simple",
+          ruName: { ru: "Прошедшее простое", uk: "Минулий простий" },
+          tag: { ru: "Факт в прошлом", uk: "Факт у минулому" },
+          when: { ru: "Завершённые действия в прошлом.", uk: "Завершені дії в минулому." },
+          branches: {
+            plus: [{ who: "ALL_PRONOUNS", verb: "worked (V2 / V-ed)" }],
+            minus: [{ who: "ALL_PRONOUNS", verb: "didn't work (V1)" }],
+            quest: [{ who: "ALL_AUX_DID", verb: "work? (V1)" }]
+          },
+          markers: ["yesterday", "last week", "ago"],
+          examples: [{ en: "He made a small mistake yesterday.", ru: "Вчера он допустил небольшую ошибку.", uk: "Учора він припустився невеликої помилки." }],
+          tip: { ru: "После did / didn't — начальная форма.", uk: "Після did / didn't — початкова форма." }
+        },
+        {
+          id: "past_continuous",
+          name: "Past Continuous",
+          ruName: { ru: "Прошедшее длительное", uk: "Минулий тривалий" },
+          tag: { ru: "Процесс в прошлом", uk: "Процес у минулому" },
+          when: { ru: "Действие длилось в конкретный момент в прошлом.", uk: "Дія тривала в певний момент у минулому." },
+          branches: {
+            plus: [{ who: "I, He, She, It", verb: "was working" }, { who: "We, You, They", verb: "were working" }],
+            minus: [{ who: "I, He, She, It", verb: "wasn't working" }, { who: "We, You, They", verb: "weren't working" }],
+            quest: [{ who: "Was + I/he/she/it", verb: "working?" }, { who: "Were + we/you/they", verb: "working?" }]
+          },
+          markers: ["while", "when", "at 5 pm yesterday"],
+          examples: [{ en: "The reindeer were running across the forest.", ru: "Северные олени бежали через лес.", uk: "Північні олені бігли крізь ліс." }],
+          tip: { ru: "Длинный фон — was/were + V-ing.", uk: "Довге тло — was/were + V-ing." }
+        },
+        {
+          id: "past_perfect",
+          name: "Past Perfect",
+          ruName: { ru: "Прошедшее совершённое", uk: "Минулий доконаний" },
+          tag: { ru: "Предпрошедшее", uk: "Передминулий" },
+          when: { ru: "Завершилось раньше другого действия в прошлом.", uk: "Завершилося раніше за іншу дію в минулому." },
+          branches: {
+            plus: [{ who: "ALL_PRONOUNS", verb: "had worked (V3)" }],
+            minus: [{ who: "ALL_PRONOUNS", verb: "hadn't worked" }],
+            quest: [{ who: "ALL_AUX_HAD", verb: "worked?" }]
+          },
+          markers: ["before", "after", "by the time"],
+          examples: [{ en: "They had arrived before night fell.", ru: "Они прибыли до наступления ночи.", uk: "Вони прибули до настання ночі." }],
+          tip: { ru: "Had + V3 для всех местоимений.", uk: "Had + V3 для всіх займенників." }
+        }
+      ],
+      future: [
+        {
+          id: "future_simple",
+          name: "Future Simple",
+          ruName: { ru: "Будущее простое", uk: "Майбутній простий" },
+          tag: { ru: "Решения и прогнозы", uk: "Рішення та прогнози" },
+          when: { ru: "Спонтанные решения, обещания и прогнозы.", uk: "Спонтанні рішення, обіцянки та прогнози." },
+          branches: {
+            plus: [{ who: "ALL_PRONOUNS", verb: "will ('ll) work" }],
+            minus: [{ who: "ALL_PRONOUNS", verb: "will not (won't) work" }],
+            quest: [{ who: "ALL_AUX_WILL", verb: "work?" }]
+          },
+          markers: ["tomorrow", "next week", "soon"],
+          examples: [{ en: "I will finish the journey tomorrow.", ru: "Я закончу путешествие завтра.", uk: "Я завершу подорож завтра." }],
+          tip: { ru: "Для планов чаще используют going to.", uk: "Для планів частіше вживають going to." }
+        },
+        {
+          id: "going_to",
+          name: "Be going to",
+          ruName: { ru: "Ближайшие планы", uk: "Найближчі плани" },
+          tag: { ru: "Намерение / план", uk: "Намір / план" },
+          when: { ru: "Заранее запланированное действие.", uk: "Заздалегідь запланована дія." },
+          branches: {
+            plus: [{ who: "I", verb: "am going to work" }, { who: "He, She, It", verb: "is going to work" }, { who: "We, You, They", verb: "are going to work" }],
+            minus: [{ who: "I", verb: "am not going to work" }, { who: "He, She, It", verb: "isn't going to work" }, { who: "We, You, They", verb: "aren't going to work" }],
+            quest: [{ who: "Am/Is/Are + S", verb: "going to work?" }]
+          },
+          markers: ["tonight", "this weekend"],
+          examples: [{ en: "We are going to improve our English.", ru: "Мы собираемся улучшить английский.", uk: "Ми збираємося покращити англійську." }],
+          tip: { ru: "Сначала am/is/are, затем going to + V1.", uk: "Спочатку am/is/are, потім going to + V1." }
+        },
+        {
+          id: "future_continuous",
+          name: "Future Continuous",
+          ruName: { ru: "Будущее длительное", uk: "Майбутній тривалий" },
+          tag: { ru: "Процесс в будущем", uk: "Процес у майбутньому" },
+          when: { ru: "Действие будет в процессе в конкретный момент.", uk: "Дія триватиме в певний момент." },
+          branches: {
+            plus: [{ who: "ALL_PRONOUNS", verb: "will be working" }],
+            minus: [{ who: "ALL_PRONOUNS", verb: "won't be working" }],
+            quest: [{ who: "Will + S", verb: "be working?" }]
+          },
+          markers: ["this time tomorrow"],
+          examples: [{ en: "This time tomorrow he will be riding the sleigh.", ru: "Завтра в это время он будет ехать на санях.", uk: "Завтра о цій порі він їхатиме на санях." }],
+          tip: { ru: "Will be + V-ing.", uk: "Will be + V-ing." }
+        },
+        {
+          id: "future_perfect",
+          name: "Future Perfect",
+          ruName: { ru: "Будущее совершённое", uk: "Майбутній доконаний" },
+          tag: { ru: "Будет готово к сроку", uk: "Буде готово до строку" },
+          when: { ru: "Завершится к определённому моменту в будущем.", uk: "Завершиться до певного моменту в майбутньому." },
+          branches: {
+            plus: [{ who: "ALL_PRONOUNS", verb: "will have worked (V3)" }],
+            minus: [{ who: "ALL_PRONOUNS", verb: "won't have worked" }],
+            quest: [{ who: "Will + S", verb: "have worked?" }]
+          },
+          markers: ["by tomorrow", "by 5 pm"],
+          examples: [{ en: "They will have discovered the answer by noon.", ru: "Они найдут ответ к полудню.", uk: "Вони знайдуть відповідь до полудня." }],
+          tip: { ru: "Маркер by + V3.", uk: "Маркер by + V3." }
+        }
+      ]
+    };
+
+    const GRAMMAR_QUESTIONS = [{"tense": "present_simple", "prompt": "She ___ the task every morning.", "options": ["works", "work", "working"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для present simple: works.", "uk": "Правильна форма для present simple: works."}}, {"tense": "present_simple", "prompt": "They ___ the task usually.", "options": ["works", "worked", "work"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для present simple: work.", "uk": "Правильна форма для present simple: work."}}, {"tense": "present_simple", "prompt": "___ he check the plan on Sundays?", "options": ["Are", "Does", "Do"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present simple: Does.", "uk": "Правильна форма для present simple: Does."}}, {"tense": "present_simple", "prompt": "We ___ ready in class.", "options": ["don't", "doesn't", "isn't"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для present simple: don't.", "uk": "Правильна форма для present simple: don't."}}, {"tense": "present_simple", "prompt": "He ___ every morning without a break.", "options": ["work", "worked", "works"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для present simple: works.", "uk": "Правильна форма для present simple: works."}}, {"tense": "present_simple", "prompt": "The team ___ the report usually.", "options": ["working", "works", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present simple: works.", "uk": "Правильна форма для present simple: works."}}, {"tense": "present_simple", "prompt": "___ they finish the route on Sundays?", "options": ["Do", "Does", "Is"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для present simple: Do.", "uk": "Правильна форма для present simple: Do."}}, {"tense": "present_simple", "prompt": "I ___ in class to save time.", "options": ["works", "worked", "work"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для present simple: work.", "uk": "Правильна форма для present simple: work."}}, {"tense": "present_simple", "prompt": "My friend ___ the notes every morning.", "options": ["working", "works", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present simple: works.", "uk": "Правильна форма для present simple: works."}}, {"tense": "present_simple", "prompt": "You ___ the rule usually.", "options": ["work", "works", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для present simple: work.", "uk": "Правильна форма для present simple: work."}}, {"tense": "present_simple", "prompt": "___ she solve the problem on Sundays?", "options": ["Do", "Am", "Does"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для present simple: Does.", "uk": "Правильна форма для present simple: Does."}}, {"tense": "present_simple", "prompt": "Our group ___ the goal in class.", "options": ["working", "works", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present simple: works.", "uk": "Правильна форма для present simple: works."}}, {"tense": "present_continuous", "prompt": "She ___ the task right now.", "options": ["is working", "works", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для present continuous: is working.", "uk": "Правильна форма для present continuous: is working."}}, {"tense": "present_continuous", "prompt": "They ___ the task at the moment.", "options": ["work", "worked", "are working"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для present continuous: are working.", "uk": "Правильна форма для present continuous: are working."}}, {"tense": "present_continuous", "prompt": "___ he check the plan today?", "options": ["Did", "Is", "Do"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present continuous: Is.", "uk": "Правильна форма для present continuous: Is."}}, {"tense": "present_continuous", "prompt": "We ___ ready this week.", "options": ["aren't", "doesn't", "didn't"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для present continuous: aren't.", "uk": "Правильна форма для present continuous: aren't."}}, {"tense": "present_continuous", "prompt": "He ___ right now without a break.", "options": ["works", "worked", "is working"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для present continuous: is working.", "uk": "Правильна форма для present continuous: is working."}}, {"tense": "present_continuous", "prompt": "The team ___ the report at the moment.", "options": ["worked", "is working", "works"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present continuous: is working.", "uk": "Правильна форма для present continuous: is working."}}, {"tense": "present_continuous", "prompt": "___ they finish the route today?", "options": ["Is", "Do", "Did"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для present continuous: Is.", "uk": "Правильна форма для present continuous: Is."}}, {"tense": "present_continuous", "prompt": "I ___ this week to save time.", "options": ["work", "worked", "are working"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для present continuous: are working.", "uk": "Правильна форма для present continuous: are working."}}, {"tense": "present_continuous", "prompt": "My friend ___ the notes right now.", "options": ["worked", "is working", "works"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present continuous: is working.", "uk": "Правильна форма для present continuous: is working."}}, {"tense": "present_continuous", "prompt": "You ___ the rule at the moment.", "options": ["are working", "work", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для present continuous: are working.", "uk": "Правильна форма для present continuous: are working."}}, {"tense": "present_continuous", "prompt": "___ she solve the problem today?", "options": ["Do", "Did", "Is"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для present continuous: Is.", "uk": "Правильна форма для present continuous: Is."}}, {"tense": "present_continuous", "prompt": "Our group ___ the goal this week.", "options": ["worked", "is working", "works"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present continuous: is working.", "uk": "Правильна форма для present continuous: is working."}}, {"tense": "present_perfect", "prompt": "She ___ the task already.", "options": ["has finished", "work", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для present perfect: has finished.", "uk": "Правильна форма для present perfect: has finished."}}, {"tense": "present_perfect", "prompt": "They ___ the task just.", "options": ["work", "worked", "have finished"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для present perfect: have finished.", "uk": "Правильна форма для present perfect: have finished."}}, {"tense": "present_perfect", "prompt": "___ he check the plan ever?", "options": ["Did", "Has", "Do"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present perfect: Has.", "uk": "Правильна форма для present perfect: Has."}}, {"tense": "present_perfect", "prompt": "We ___ ready recently.", "options": ["haven't", "don't", "didn't"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для present perfect: haven't.", "uk": "Правильна форма для present perfect: haven't."}}, {"tense": "present_perfect", "prompt": "He ___ already without a break.", "options": ["work", "worked", "has finished"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для present perfect: has finished.", "uk": "Правильна форма для present perfect: has finished."}}, {"tense": "present_perfect", "prompt": "The team ___ the report just.", "options": ["worked", "has finished", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present perfect: has finished.", "uk": "Правильна форма для present perfect: has finished."}}, {"tense": "present_perfect", "prompt": "___ they finish the route ever?", "options": ["Has", "Do", "Did"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для present perfect: Has.", "uk": "Правильна форма для present perfect: Has."}}, {"tense": "present_perfect", "prompt": "I ___ recently to save time.", "options": ["work", "worked", "have finished"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для present perfect: have finished.", "uk": "Правильна форма для present perfect: have finished."}}, {"tense": "present_perfect", "prompt": "My friend ___ the notes already.", "options": ["worked", "has finished", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present perfect: has finished.", "uk": "Правильна форма для present perfect: has finished."}}, {"tense": "present_perfect", "prompt": "You ___ the rule just.", "options": ["have finished", "work", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для present perfect: have finished.", "uk": "Правильна форма для present perfect: have finished."}}, {"tense": "present_perfect", "prompt": "___ she solve the problem ever?", "options": ["Do", "Did", "Has"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для present perfect: Has.", "uk": "Правильна форма для present perfect: Has."}}, {"tense": "present_perfect", "prompt": "Our group ___ the goal recently.", "options": ["worked", "has finished", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present perfect: has finished.", "uk": "Правильна форма для present perfect: has finished."}}, {"tense": "present_perfect_continuous", "prompt": "She ___ the task for two hours.", "options": ["has been studying", "work", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для present perfect continuous: has been studying.", "uk": "Правильна форма для present perfect continuous: has been studying."}}, {"tense": "present_perfect_continuous", "prompt": "They ___ the task since morning.", "options": ["work", "worked", "have been studying"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для present perfect continuous: have been studying.", "uk": "Правильна форма для present perfect continuous: have been studying."}}, {"tense": "present_perfect_continuous", "prompt": "___ he check the plan all day?", "options": ["Did", "Has", "Do"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present perfect continuous: Has.", "uk": "Правильна форма для present perfect continuous: Has."}}, {"tense": "present_perfect_continuous", "prompt": "We ___ ready for ages.", "options": ["haven't been", "don't", "didn't"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для present perfect continuous: haven't been.", "uk": "Правильна форма для present perfect continuous: haven't been."}}, {"tense": "present_perfect_continuous", "prompt": "He ___ for two hours without a break.", "options": ["work", "worked", "has been studying"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для present perfect continuous: has been studying.", "uk": "Правильна форма для present perfect continuous: has been studying."}}, {"tense": "present_perfect_continuous", "prompt": "The team ___ the report since morning.", "options": ["worked", "has been studying", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present perfect continuous: has been studying.", "uk": "Правильна форма для present perfect continuous: has been studying."}}, {"tense": "present_perfect_continuous", "prompt": "___ they finish the route all day?", "options": ["Has", "Do", "Did"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для present perfect continuous: Has.", "uk": "Правильна форма для present perfect continuous: Has."}}, {"tense": "present_perfect_continuous", "prompt": "I ___ for ages to save time.", "options": ["work", "worked", "have been studying"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для present perfect continuous: have been studying.", "uk": "Правильна форма для present perfect continuous: have been studying."}}, {"tense": "present_perfect_continuous", "prompt": "My friend ___ the notes for two hours.", "options": ["worked", "has been studying", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present perfect continuous: has been studying.", "uk": "Правильна форма для present perfect continuous: has been studying."}}, {"tense": "present_perfect_continuous", "prompt": "You ___ the rule since morning.", "options": ["have been studying", "work", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для present perfect continuous: have been studying.", "uk": "Правильна форма для present perfect continuous: have been studying."}}, {"tense": "present_perfect_continuous", "prompt": "___ she solve the problem all day?", "options": ["Do", "Did", "Has"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для present perfect continuous: Has.", "uk": "Правильна форма для present perfect continuous: Has."}}, {"tense": "present_perfect_continuous", "prompt": "Our group ___ the goal for ages.", "options": ["worked", "has been studying", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для present perfect continuous: has been studying.", "uk": "Правильна форма для present perfect continuous: has been studying."}}, {"tense": "past_simple", "prompt": "She ___ the task yesterday.", "options": ["visited", "visit", "visiting"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для past simple: visited.", "uk": "Правильна форма для past simple: visited."}}, {"tense": "past_simple", "prompt": "They ___ the task last week.", "options": ["visit", "visiting", "visited"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для past simple: visited.", "uk": "Правильна форма для past simple: visited."}}, {"tense": "past_simple", "prompt": "___ he check the plan two days ago?", "options": ["Have", "Did", "Do"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past simple: Did.", "uk": "Правильна форма для past simple: Did."}}, {"tense": "past_simple", "prompt": "We ___ ready in 2024.", "options": ["weren't", "don't", "haven't"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для past simple: weren't.", "uk": "Правильна форма для past simple: weren't."}}, {"tense": "past_simple", "prompt": "He ___ yesterday without a break.", "options": ["visit", "visiting", "visited"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для past simple: visited.", "uk": "Правильна форма для past simple: visited."}}, {"tense": "past_simple", "prompt": "The team ___ the report last week.", "options": ["visiting", "visited", "visit"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past simple: visited.", "uk": "Правильна форма для past simple: visited."}}, {"tense": "past_simple", "prompt": "___ they finish the route two days ago?", "options": ["Did", "Do", "Have"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для past simple: Did.", "uk": "Правильна форма для past simple: Did."}}, {"tense": "past_simple", "prompt": "I ___ in 2024 to save time.", "options": ["visit", "visiting", "visited"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для past simple: visited.", "uk": "Правильна форма для past simple: visited."}}, {"tense": "past_simple", "prompt": "My friend ___ the notes yesterday.", "options": ["visiting", "visited", "visit"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past simple: visited.", "uk": "Правильна форма для past simple: visited."}}, {"tense": "past_simple", "prompt": "You ___ the rule last week.", "options": ["visited", "visit", "visiting"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для past simple: visited.", "uk": "Правильна форма для past simple: visited."}}, {"tense": "past_simple", "prompt": "___ she solve the problem two days ago?", "options": ["Do", "Have", "Did"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для past simple: Did.", "uk": "Правильна форма для past simple: Did."}}, {"tense": "past_simple", "prompt": "Our group ___ the goal in 2024.", "options": ["visiting", "visited", "visit"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past simple: visited.", "uk": "Правильна форма для past simple: visited."}}, {"tense": "past_continuous", "prompt": "She ___ the task at 6 pm yesterday.", "options": ["was reading", "reads", "will read"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для past continuous: was reading.", "uk": "Правильна форма для past continuous: was reading."}}, {"tense": "past_continuous", "prompt": "They ___ the task while we waited.", "options": ["read", "will read", "were reading"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для past continuous: were reading.", "uk": "Правильна форма для past continuous: were reading."}}, {"tense": "past_continuous", "prompt": "___ he check the plan all evening?", "options": ["Has", "Was", "Did"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past continuous: Was.", "uk": "Правильна форма для past continuous: Was."}}, {"tense": "past_continuous", "prompt": "We ___ ready when you called.", "options": ["weren't", "don't", "won't"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для past continuous: weren't.", "uk": "Правильна форма для past continuous: weren't."}}, {"tense": "past_continuous", "prompt": "He ___ at 6 pm yesterday without a break.", "options": ["reads", "will read", "was reading"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для past continuous: was reading.", "uk": "Правильна форма для past continuous: was reading."}}, {"tense": "past_continuous", "prompt": "The team ___ the report while we waited.", "options": ["will read", "was reading", "reads"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past continuous: was reading.", "uk": "Правильна форма для past continuous: was reading."}}, {"tense": "past_continuous", "prompt": "___ they finish the route all evening?", "options": ["Was", "Did", "Has"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для past continuous: Was.", "uk": "Правильна форма для past continuous: Was."}}, {"tense": "past_continuous", "prompt": "I ___ when you called to save time.", "options": ["reads", "will read", "was reading"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для past continuous: was reading.", "uk": "Правильна форма для past continuous: was reading."}}, {"tense": "past_continuous", "prompt": "My friend ___ the notes at 6 pm yesterday.", "options": ["will read", "was reading", "reads"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past continuous: was reading.", "uk": "Правильна форма для past continuous: was reading."}}, {"tense": "past_continuous", "prompt": "You ___ the rule while we waited.", "options": ["were reading", "read", "will read"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для past continuous: were reading.", "uk": "Правильна форма для past continuous: were reading."}}, {"tense": "past_continuous", "prompt": "___ she solve the problem all evening?", "options": ["Did", "Has", "Was"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для past continuous: Was.", "uk": "Правильна форма для past continuous: Was."}}, {"tense": "past_continuous", "prompt": "Our group ___ the goal when you called.", "options": ["will read", "was reading", "reads"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past continuous: was reading.", "uk": "Правильна форма для past continuous: was reading."}}, {"tense": "past_perfect", "prompt": "She ___ the task before we arrived.", "options": ["had left", "work", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для past perfect: had left.", "uk": "Правильна форма для past perfect: had left."}}, {"tense": "past_perfect", "prompt": "They ___ the task by noon.", "options": ["work", "worked", "had left"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для past perfect: had left.", "uk": "Правильна форма для past perfect: had left."}}, {"tense": "past_perfect", "prompt": "___ he check the plan after the rain?", "options": ["Did", "Had", "Do"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past perfect: Had.", "uk": "Правильна форма для past perfect: Had."}}, {"tense": "past_perfect", "prompt": "We ___ ready before he woke up.", "options": ["hadn't", "don't", "didn't"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для past perfect: hadn't.", "uk": "Правильна форма для past perfect: hadn't."}}, {"tense": "past_perfect", "prompt": "He ___ before we arrived without a break.", "options": ["work", "worked", "had left"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для past perfect: had left.", "uk": "Правильна форма для past perfect: had left."}}, {"tense": "past_perfect", "prompt": "The team ___ the report by noon.", "options": ["worked", "had left", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past perfect: had left.", "uk": "Правильна форма для past perfect: had left."}}, {"tense": "past_perfect", "prompt": "___ they finish the route after the rain?", "options": ["Had", "Do", "Did"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для past perfect: Had.", "uk": "Правильна форма для past perfect: Had."}}, {"tense": "past_perfect", "prompt": "I ___ before he woke up to save time.", "options": ["work", "worked", "had left"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для past perfect: had left.", "uk": "Правильна форма для past perfect: had left."}}, {"tense": "past_perfect", "prompt": "My friend ___ the notes before we arrived.", "options": ["worked", "had left", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past perfect: had left.", "uk": "Правильна форма для past perfect: had left."}}, {"tense": "past_perfect", "prompt": "You ___ the rule by noon.", "options": ["had left", "work", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для past perfect: had left.", "uk": "Правильна форма для past perfect: had left."}}, {"tense": "past_perfect", "prompt": "___ she solve the problem after the rain?", "options": ["Do", "Did", "Had"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для past perfect: Had.", "uk": "Правильна форма для past perfect: Had."}}, {"tense": "past_perfect", "prompt": "Our group ___ the goal before he woke up.", "options": ["worked", "had left", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для past perfect: had left.", "uk": "Правильна форма для past perfect: had left."}}, {"tense": "future_simple", "prompt": "She ___ the task tomorrow.", "options": ["will call", "called", "calls"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для future simple: will call.", "uk": "Правильна форма для future simple: will call."}}, {"tense": "future_simple", "prompt": "They ___ the task next Monday.", "options": ["called", "calls", "will call"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для future simple: will call.", "uk": "Правильна форма для future simple: will call."}}, {"tense": "future_simple", "prompt": "___ he check the plan soon?", "options": ["Does", "Will", "Did"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future simple: Will.", "uk": "Правильна форма для future simple: Will."}}, {"tense": "future_simple", "prompt": "We ___ ready later today.", "options": ["won't", "don't", "didn't"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для future simple: won't.", "uk": "Правильна форма для future simple: won't."}}, {"tense": "future_simple", "prompt": "He ___ tomorrow without a break.", "options": ["called", "calls", "will call"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для future simple: will call.", "uk": "Правильна форма для future simple: will call."}}, {"tense": "future_simple", "prompt": "The team ___ the report next Monday.", "options": ["calls", "will call", "called"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future simple: will call.", "uk": "Правильна форма для future simple: will call."}}, {"tense": "future_simple", "prompt": "___ they finish the route soon?", "options": ["Will", "Did", "Does"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для future simple: Will.", "uk": "Правильна форма для future simple: Will."}}, {"tense": "future_simple", "prompt": "I ___ later today to save time.", "options": ["called", "calls", "will call"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для future simple: will call.", "uk": "Правильна форма для future simple: will call."}}, {"tense": "future_simple", "prompt": "My friend ___ the notes tomorrow.", "options": ["calls", "will call", "called"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future simple: will call.", "uk": "Правильна форма для future simple: will call."}}, {"tense": "future_simple", "prompt": "You ___ the rule next Monday.", "options": ["will call", "called", "calls"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для future simple: will call.", "uk": "Правильна форма для future simple: will call."}}, {"tense": "future_simple", "prompt": "___ she solve the problem soon?", "options": ["Did", "Does", "Will"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для future simple: Will.", "uk": "Правильна форма для future simple: Will."}}, {"tense": "future_simple", "prompt": "Our group ___ the goal later today.", "options": ["calls", "will call", "called"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future simple: will call.", "uk": "Правильна форма для future simple: will call."}}, {"tense": "going_to", "prompt": "She ___ the task this weekend.", "options": ["is going to buy", "buys", "bought"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для going to: is going to buy.", "uk": "Правильна форма для going to: is going to buy."}}, {"tense": "going_to", "prompt": "They ___ the task tonight.", "options": ["bought", "buy", "are going to buy"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для going to: are going to buy.", "uk": "Правильна форма для going to: are going to buy."}}, {"tense": "going_to", "prompt": "___ he check the plan next month?", "options": ["Did", "Is", "Does"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для going to: Is.", "uk": "Правильна форма для going to: Is."}}, {"tense": "going_to", "prompt": "We ___ ready soon.", "options": ["aren't going to", "don't", "won't"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для going to: aren't going to.", "uk": "Правильна форма для going to: aren't going to."}}, {"tense": "going_to", "prompt": "He ___ this weekend without a break.", "options": ["buys", "bought", "is going to buy"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для going to: is going to buy.", "uk": "Правильна форма для going to: is going to buy."}}, {"tense": "going_to", "prompt": "The team ___ the report tonight.", "options": ["bought", "is going to buy", "buys"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для going to: is going to buy.", "uk": "Правильна форма для going to: is going to buy."}}, {"tense": "going_to", "prompt": "___ they finish the route next month?", "options": ["Is", "Does", "Did"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для going to: Is.", "uk": "Правильна форма для going to: Is."}}, {"tense": "going_to", "prompt": "I ___ soon to save time.", "options": ["buys", "bought", "is going to buy"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для going to: is going to buy.", "uk": "Правильна форма для going to: is going to buy."}}, {"tense": "going_to", "prompt": "My friend ___ the notes this weekend.", "options": ["bought", "is going to buy", "buys"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для going to: is going to buy.", "uk": "Правильна форма для going to: is going to buy."}}, {"tense": "going_to", "prompt": "You ___ the rule tonight.", "options": ["are going to buy", "bought", "buy"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для going to: are going to buy.", "uk": "Правильна форма для going to: are going to buy."}}, {"tense": "going_to", "prompt": "___ she solve the problem next month?", "options": ["Does", "Did", "Is"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для going to: Is.", "uk": "Правильна форма для going to: Is."}}, {"tense": "going_to", "prompt": "Our group ___ the goal soon.", "options": ["bought", "is going to buy", "buys"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для going to: is going to buy.", "uk": "Правильна форма для going to: is going to buy."}}, {"tense": "future_continuous", "prompt": "She ___ the task this time tomorrow.", "options": ["will be traveling", "work", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для future continuous: will be traveling.", "uk": "Правильна форма для future continuous: will be traveling."}}, {"tense": "future_continuous", "prompt": "They ___ the task at 9 am tomorrow.", "options": ["work", "worked", "will be traveling"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для future continuous: will be traveling.", "uk": "Правильна форма для future continuous: will be traveling."}}, {"tense": "future_continuous", "prompt": "___ he check the plan all day Friday?", "options": ["Did", "Will", "Do"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future continuous: Will.", "uk": "Правильна форма для future continuous: Will."}}, {"tense": "future_continuous", "prompt": "We ___ ready next Sunday.", "options": ["won't be", "don't", "didn't"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для future continuous: won't be.", "uk": "Правильна форма для future continuous: won't be."}}, {"tense": "future_continuous", "prompt": "He ___ this time tomorrow without a break.", "options": ["work", "worked", "will be traveling"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для future continuous: will be traveling.", "uk": "Правильна форма для future continuous: will be traveling."}}, {"tense": "future_continuous", "prompt": "The team ___ the report at 9 am tomorrow.", "options": ["worked", "will be traveling", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future continuous: will be traveling.", "uk": "Правильна форма для future continuous: will be traveling."}}, {"tense": "future_continuous", "prompt": "___ they finish the route all day Friday?", "options": ["Will", "Do", "Did"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для future continuous: Will.", "uk": "Правильна форма для future continuous: Will."}}, {"tense": "future_continuous", "prompt": "I ___ next Sunday to save time.", "options": ["work", "worked", "will be traveling"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для future continuous: will be traveling.", "uk": "Правильна форма для future continuous: will be traveling."}}, {"tense": "future_continuous", "prompt": "My friend ___ the notes this time tomorrow.", "options": ["worked", "will be traveling", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future continuous: will be traveling.", "uk": "Правильна форма для future continuous: will be traveling."}}, {"tense": "future_continuous", "prompt": "You ___ the rule at 9 am tomorrow.", "options": ["will be traveling", "work", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для future continuous: will be traveling.", "uk": "Правильна форма для future continuous: will be traveling."}}, {"tense": "future_continuous", "prompt": "___ she solve the problem all day Friday?", "options": ["Do", "Did", "Will"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для future continuous: Will.", "uk": "Правильна форма для future continuous: Will."}}, {"tense": "future_continuous", "prompt": "Our group ___ the goal next Sunday.", "options": ["worked", "will be traveling", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future continuous: will be traveling.", "uk": "Правильна форма для future continuous: will be traveling."}}, {"tense": "future_perfect", "prompt": "She ___ the task by Friday.", "options": ["will have completed", "work", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для future perfect: will have completed.", "uk": "Правильна форма для future perfect: will have completed."}}, {"tense": "future_perfect", "prompt": "They ___ the task by 8 pm.", "options": ["work", "worked", "will have completed"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для future perfect: will have completed.", "uk": "Правильна форма для future perfect: will have completed."}}, {"tense": "future_perfect", "prompt": "___ he check the plan by next year?", "options": ["Did", "Will", "Do"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future perfect: Will.", "uk": "Правильна форма для future perfect: Will."}}, {"tense": "future_perfect", "prompt": "We ___ ready before Monday.", "options": ["won't have", "don't", "didn't"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для future perfect: won't have.", "uk": "Правильна форма для future perfect: won't have."}}, {"tense": "future_perfect", "prompt": "He ___ by Friday without a break.", "options": ["work", "worked", "will have completed"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для future perfect: will have completed.", "uk": "Правильна форма для future perfect: will have completed."}}, {"tense": "future_perfect", "prompt": "The team ___ the report by 8 pm.", "options": ["worked", "will have completed", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future perfect: will have completed.", "uk": "Правильна форма для future perfect: will have completed."}}, {"tense": "future_perfect", "prompt": "___ they finish the route by next year?", "options": ["Will", "Do", "Did"], "correct": 0, "xp": 15, "hint": {"ru": "Правильная форма для future perfect: Will.", "uk": "Правильна форма для future perfect: Will."}}, {"tense": "future_perfect", "prompt": "I ___ before Monday to save time.", "options": ["work", "worked", "will have completed"], "correct": 2, "xp": 10, "hint": {"ru": "Правильная форма для future perfect: will have completed.", "uk": "Правильна форма для future perfect: will have completed."}}, {"tense": "future_perfect", "prompt": "My friend ___ the notes by Friday.", "options": ["worked", "will have completed", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future perfect: will have completed.", "uk": "Правильна форма для future perfect: will have completed."}}, {"tense": "future_perfect", "prompt": "You ___ the rule by 8 pm.", "options": ["will have completed", "work", "worked"], "correct": 0, "xp": 10, "hint": {"ru": "Правильная форма для future perfect: will have completed.", "uk": "Правильна форма для future perfect: will have completed."}}, {"tense": "future_perfect", "prompt": "___ she solve the problem by next year?", "options": ["Do", "Did", "Will"], "correct": 2, "xp": 15, "hint": {"ru": "Правильная форма для future perfect: Will.", "uk": "Правильна форма для future perfect: Will."}}, {"tense": "future_perfect", "prompt": "Our group ___ the goal before Monday.", "options": ["worked", "will have completed", "work"], "correct": 1, "xp": 15, "hint": {"ru": "Правильная форма для future perfect: will have completed.", "uk": "Правильна форма для future perfect: will have completed."}}];
+
+    const TRANSLATE_QUESTIONS = [{"sentence": "She drinks coffee every morning.", "options": {"ru": ["Она пьёт кофе каждое утро.", "Они прямо сейчас готовятся к экзамену.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона п'є каву щоранку.", "Вони просто зараз готуються до іспиту.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 0, "xp": 15}, {"sentence": "We visited London last summer.", "options": {"ru": ["Он уже закончил домашнее задание.", "Я собираюсь купить новую тетрадь.", "Мы посетили Лондон прошлым летом."], "uk": ["Він уже закінчив домашнє завдання.", "Я збираюся купити новий зошит.", "Ми відвідали Лондон минулого літа."]}, "correct": 2, "xp": 15}, {"sentence": "I will call you tomorrow.", "options": {"ru": ["Завтра в это время я буду лететь.", "Я позвоню тебе завтра.", "Ты проснулся сегодня вовремя?"], "uk": ["Завтра о цій порі я летітиму.", "Я зателефоную тобі завтра.", "Ти прокинувся сьогодні вчасно?"]}, "correct": 1, "xp": 15}, {"sentence": "They are studying for the exam right now.", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Мы не едим фастфуд по будням.", "Она закончит к шести часам."], "uk": ["Вони просто зараз готуються до іспиту.", "Ми не їмо фастфуд у будні.", "Вона закінчить до шостої години."]}, "correct": 0, "xp": 15}, {"sentence": "He has already finished his homework.", "options": {"ru": ["Поезд ушёл до того, как мы приехали.", "Он допустил небольшую ошибку в тесте.", "Он уже закончил домашнее задание."], "uk": ["Потяг вирушив до того, як ми приїхали.", "Він припустився невеликої помилки в тесті.", "Він уже закінчив домашнє завдання."]}, "correct": 2, "xp": 15}, {"sentence": "Did you wake up on time today?", "options": {"ru": ["Смотри! На улице идёт снег.", "Ты проснулся сегодня вовремя?", "Я собираюсь купить новую тетрадь."], "uk": ["Дивись! Надворі йде сніг.", "Ти прокинувся сьогодні вчасно?", "Я збираюся купити новий зошит."]}, "correct": 1, "xp": 15}, {"sentence": "We don't eat fast food on weekdays.", "options": {"ru": ["Мы не едим фастфуд по будням.", "Завтра в это время я буду лететь.", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми не їмо фастфуд у будні.", "Завтра о цій порі я летітиму.", "Ти колись бачив північного оленя?"]}, "correct": 0, "xp": 15}, {"sentence": "The train had left before we arrived.", "options": {"ru": ["Она закончит к шести часам.", "Они пишут код уже два часа.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона закінчить до шостої години.", "Вони пишуть код уже дві години.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 2, "xp": 15}, {"sentence": "I am going to buy a new notebook.", "options": {"ru": ["Она пьёт кофе каждое утро.", "Я собираюсь купить новую тетрадь.", "Он допустил небольшую ошибку в тесте."], "uk": ["Вона п'є каву щоранку.", "Я збираюся купити новий зошит.", "Він припустився невеликої помилки в тесті."]}, "correct": 1, "xp": 15}, {"sentence": "This time tomorrow I will be flying.", "options": {"ru": ["Завтра в это время я буду лететь.", "Смотри! На улице идёт снег.", "Мы посетили Лондон прошлым летом."], "uk": ["Завтра о цій порі я летітиму.", "Дивись! Надворі йде сніг.", "Ми відвідали Лондон минулого літа."]}, "correct": 0, "xp": 15}, {"sentence": "She will have finished by six o'clock.", "options": {"ru": ["Ты когда-нибудь видел северного оленя?", "Я позвоню тебе завтра.", "Она закончит к шести часам."], "uk": ["Ти колись бачив північного оленя?", "Я зателефоную тобі завтра.", "Вона закінчить до шостої години."]}, "correct": 2, "xp": 15}, {"sentence": "He made a small mistake in the test.", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Он допустил небольшую ошибку в тесте.", "Они пишут код уже два часа."], "uk": ["Вони просто зараз готуються до іспиту.", "Він припустився невеликої помилки в тесті.", "Вони пишуть код уже дві години."]}, "correct": 1, "xp": 15}, {"sentence": "Look! It is snowing outside.", "options": {"ru": ["Смотри! На улице идёт снег.", "Она пьёт кофе каждое утро.", "Он уже закончил домашнее задание."], "uk": ["Дивись! Надворі йде сніг.", "Вона п'є каву щоранку.", "Він уже закінчив домашнє завдання."]}, "correct": 0, "xp": 15}, {"sentence": "Have you ever seen a reindeer?", "options": {"ru": ["Мы посетили Лондон прошлым летом.", "Ты проснулся сегодня вовремя?", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми відвідали Лондон минулого літа.", "Ти прокинувся сьогодні вчасно?", "Ти колись бачив північного оленя?"]}, "correct": 2, "xp": 15}, {"sentence": "They have been coding for two hours.", "options": {"ru": ["Мы не едим фастфуд по будням.", "Они пишут код уже два часа.", "Я позвоню тебе завтра."], "uk": ["Ми не їмо фастфуд у будні.", "Вони пишуть код уже дві години.", "Я зателефоную тобі завтра."]}, "correct": 1, "xp": 15}, {"sentence": "She drinks coffee every morning (2).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Они прямо сейчас готовятся к экзамену.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона п'є каву щоранку.", "Вони просто зараз готуються до іспиту.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 0, "xp": 15}, {"sentence": "We visited London last summer (2).", "options": {"ru": ["Он уже закончил домашнее задание.", "Я собираюсь купить новую тетрадь.", "Мы посетили Лондон прошлым летом."], "uk": ["Він уже закінчив домашнє завдання.", "Я збираюся купити новий зошит.", "Ми відвідали Лондон минулого літа."]}, "correct": 2, "xp": 15}, {"sentence": "I will call you tomorrow (2).", "options": {"ru": ["Завтра в это время я буду лететь.", "Я позвоню тебе завтра.", "Ты проснулся сегодня вовремя?"], "uk": ["Завтра о цій порі я летітиму.", "Я зателефоную тобі завтра.", "Ти прокинувся сьогодні вчасно?"]}, "correct": 1, "xp": 15}, {"sentence": "They are studying for the exam right now (2).", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Мы не едим фастфуд по будням.", "Она закончит к шести часам."], "uk": ["Вони просто зараз готуються до іспиту.", "Ми не їмо фастфуд у будні.", "Вона закінчить до шостої години."]}, "correct": 0, "xp": 15}, {"sentence": "He has already finished his homework (2).", "options": {"ru": ["Поезд ушёл до того, как мы приехали.", "Он допустил небольшую ошибку в тесте.", "Он уже закончил домашнее задание."], "uk": ["Потяг вирушив до того, як ми приїхали.", "Він припустився невеликої помилки в тесті.", "Він уже закінчив домашнє завдання."]}, "correct": 2, "xp": 15}, {"sentence": "Did you wake up on time today (2).", "options": {"ru": ["Смотри! На улице идёт снег.", "Ты проснулся сегодня вовремя?", "Я собираюсь купить новую тетрадь."], "uk": ["Дивись! Надворі йде сніг.", "Ти прокинувся сьогодні вчасно?", "Я збираюся купити новий зошит."]}, "correct": 1, "xp": 15}, {"sentence": "We don't eat fast food on weekdays (2).", "options": {"ru": ["Мы не едим фастфуд по будням.", "Завтра в это время я буду лететь.", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми не їмо фастфуд у будні.", "Завтра о цій порі я летітиму.", "Ти колись бачив північного оленя?"]}, "correct": 0, "xp": 15}, {"sentence": "The train had left before we arrived (2).", "options": {"ru": ["Она закончит к шести часам.", "Они пишут код уже два часа.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона закінчить до шостої години.", "Вони пишуть код уже дві години.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 2, "xp": 15}, {"sentence": "I am going to buy a new notebook (2).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Я собираюсь купить новую тетрадь.", "Он допустил небольшую ошибку в тесте."], "uk": ["Вона п'є каву щоранку.", "Я збираюся купити новий зошит.", "Він припустився невеликої помилки в тесті."]}, "correct": 1, "xp": 15}, {"sentence": "This time tomorrow I will be flying (2).", "options": {"ru": ["Завтра в это время я буду лететь.", "Смотри! На улице идёт снег.", "Мы посетили Лондон прошлым летом."], "uk": ["Завтра о цій порі я летітиму.", "Дивись! Надворі йде сніг.", "Ми відвідали Лондон минулого літа."]}, "correct": 0, "xp": 15}, {"sentence": "She will have finished by six o'clock (2).", "options": {"ru": ["Ты когда-нибудь видел северного оленя?", "Я позвоню тебе завтра.", "Она закончит к шести часам."], "uk": ["Ти колись бачив північного оленя?", "Я зателефоную тобі завтра.", "Вона закінчить до шостої години."]}, "correct": 2, "xp": 15}, {"sentence": "He made a small mistake in the test (2).", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Он допустил небольшую ошибку в тесте.", "Они пишут код уже два часа."], "uk": ["Вони просто зараз готуються до іспиту.", "Він припустився невеликої помилки в тесті.", "Вони пишуть код уже дві години."]}, "correct": 1, "xp": 15}, {"sentence": "Look! It is snowing outside (2).", "options": {"ru": ["Смотри! На улице идёт снег.", "Она пьёт кофе каждое утро.", "Он уже закончил домашнее задание."], "uk": ["Дивись! Надворі йде сніг.", "Вона п'є каву щоранку.", "Він уже закінчив домашнє завдання."]}, "correct": 0, "xp": 15}, {"sentence": "Have you ever seen a reindeer (2).", "options": {"ru": ["Мы посетили Лондон прошлым летом.", "Ты проснулся сегодня вовремя?", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми відвідали Лондон минулого літа.", "Ти прокинувся сьогодні вчасно?", "Ти колись бачив північного оленя?"]}, "correct": 2, "xp": 15}, {"sentence": "They have been coding for two hours (2).", "options": {"ru": ["Мы не едим фастфуд по будням.", "Они пишут код уже два часа.", "Я позвоню тебе завтра."], "uk": ["Ми не їмо фастфуд у будні.", "Вони пишуть код уже дві години.", "Я зателефоную тобі завтра."]}, "correct": 1, "xp": 15}, {"sentence": "She drinks coffee every morning (3).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Они прямо сейчас готовятся к экзамену.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона п'є каву щоранку.", "Вони просто зараз готуються до іспиту.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 0, "xp": 15}, {"sentence": "We visited London last summer (3).", "options": {"ru": ["Он уже закончил домашнее задание.", "Я собираюсь купить новую тетрадь.", "Мы посетили Лондон прошлым летом."], "uk": ["Він уже закінчив домашнє завдання.", "Я збираюся купити новий зошит.", "Ми відвідали Лондон минулого літа."]}, "correct": 2, "xp": 15}, {"sentence": "I will call you tomorrow (3).", "options": {"ru": ["Завтра в это время я буду лететь.", "Я позвоню тебе завтра.", "Ты проснулся сегодня вовремя?"], "uk": ["Завтра о цій порі я летітиму.", "Я зателефоную тобі завтра.", "Ти прокинувся сьогодні вчасно?"]}, "correct": 1, "xp": 15}, {"sentence": "They are studying for the exam right now (3).", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Мы не едим фастфуд по будням.", "Она закончит к шести часам."], "uk": ["Вони просто зараз готуються до іспиту.", "Ми не їмо фастфуд у будні.", "Вона закінчить до шостої години."]}, "correct": 0, "xp": 15}, {"sentence": "He has already finished his homework (3).", "options": {"ru": ["Поезд ушёл до того, как мы приехали.", "Он допустил небольшую ошибку в тесте.", "Он уже закончил домашнее задание."], "uk": ["Потяг вирушив до того, як ми приїхали.", "Він припустився невеликої помилки в тесті.", "Він уже закінчив домашнє завдання."]}, "correct": 2, "xp": 15}, {"sentence": "Did you wake up on time today (3).", "options": {"ru": ["Смотри! На улице идёт снег.", "Ты проснулся сегодня вовремя?", "Я собираюсь купить новую тетрадь."], "uk": ["Дивись! Надворі йде сніг.", "Ти прокинувся сьогодні вчасно?", "Я збираюся купити новий зошит."]}, "correct": 1, "xp": 15}, {"sentence": "We don't eat fast food on weekdays (3).", "options": {"ru": ["Мы не едим фастфуд по будням.", "Завтра в это время я буду лететь.", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми не їмо фастфуд у будні.", "Завтра о цій порі я летітиму.", "Ти колись бачив північного оленя?"]}, "correct": 0, "xp": 15}, {"sentence": "The train had left before we arrived (3).", "options": {"ru": ["Она закончит к шести часам.", "Они пишут код уже два часа.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона закінчить до шостої години.", "Вони пишуть код уже дві години.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 2, "xp": 15}, {"sentence": "I am going to buy a new notebook (3).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Я собираюсь купить новую тетрадь.", "Он допустил небольшую ошибку в тесте."], "uk": ["Вона п'є каву щоранку.", "Я збираюся купити новий зошит.", "Він припустився невеликої помилки в тесті."]}, "correct": 1, "xp": 15}, {"sentence": "This time tomorrow I will be flying (3).", "options": {"ru": ["Завтра в это время я буду лететь.", "Смотри! На улице идёт снег.", "Мы посетили Лондон прошлым летом."], "uk": ["Завтра о цій порі я летітиму.", "Дивись! Надворі йде сніг.", "Ми відвідали Лондон минулого літа."]}, "correct": 0, "xp": 15}, {"sentence": "She will have finished by six o'clock (3).", "options": {"ru": ["Ты когда-нибудь видел северного оленя?", "Я позвоню тебе завтра.", "Она закончит к шести часам."], "uk": ["Ти колись бачив північного оленя?", "Я зателефоную тобі завтра.", "Вона закінчить до шостої години."]}, "correct": 2, "xp": 15}, {"sentence": "He made a small mistake in the test (3).", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Он допустил небольшую ошибку в тесте.", "Они пишут код уже два часа."], "uk": ["Вони просто зараз готуються до іспиту.", "Він припустився невеликої помилки в тесті.", "Вони пишуть код уже дві години."]}, "correct": 1, "xp": 15}, {"sentence": "Look! It is snowing outside (3).", "options": {"ru": ["Смотри! На улице идёт снег.", "Она пьёт кофе каждое утро.", "Он уже закончил домашнее задание."], "uk": ["Дивись! Надворі йде сніг.", "Вона п'є каву щоранку.", "Він уже закінчив домашнє завдання."]}, "correct": 0, "xp": 15}, {"sentence": "Have you ever seen a reindeer (3).", "options": {"ru": ["Мы посетили Лондон прошлым летом.", "Ты проснулся сегодня вовремя?", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми відвідали Лондон минулого літа.", "Ти прокинувся сьогодні вчасно?", "Ти колись бачив північного оленя?"]}, "correct": 2, "xp": 15}, {"sentence": "They have been coding for two hours (3).", "options": {"ru": ["Мы не едим фастфуд по будням.", "Они пишут код уже два часа.", "Я позвоню тебе завтра."], "uk": ["Ми не їмо фастфуд у будні.", "Вони пишуть код уже дві години.", "Я зателефоную тобі завтра."]}, "correct": 1, "xp": 15}, {"sentence": "She drinks coffee every morning (4).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Они прямо сейчас готовятся к экзамену.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона п'є каву щоранку.", "Вони просто зараз готуються до іспиту.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 0, "xp": 15}, {"sentence": "We visited London last summer (4).", "options": {"ru": ["Он уже закончил домашнее задание.", "Я собираюсь купить новую тетрадь.", "Мы посетили Лондон прошлым летом."], "uk": ["Він уже закінчив домашнє завдання.", "Я збираюся купити новий зошит.", "Ми відвідали Лондон минулого літа."]}, "correct": 2, "xp": 15}, {"sentence": "I will call you tomorrow (4).", "options": {"ru": ["Завтра в это время я буду лететь.", "Я позвоню тебе завтра.", "Ты проснулся сегодня вовремя?"], "uk": ["Завтра о цій порі я летітиму.", "Я зателефоную тобі завтра.", "Ти прокинувся сьогодні вчасно?"]}, "correct": 1, "xp": 15}, {"sentence": "They are studying for the exam right now (4).", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Мы не едим фастфуд по будням.", "Она закончит к шести часам."], "uk": ["Вони просто зараз готуються до іспиту.", "Ми не їмо фастфуд у будні.", "Вона закінчить до шостої години."]}, "correct": 0, "xp": 15}, {"sentence": "He has already finished his homework (4).", "options": {"ru": ["Поезд ушёл до того, как мы приехали.", "Он допустил небольшую ошибку в тесте.", "Он уже закончил домашнее задание."], "uk": ["Потяг вирушив до того, як ми приїхали.", "Він припустився невеликої помилки в тесті.", "Він уже закінчив домашнє завдання."]}, "correct": 2, "xp": 15}, {"sentence": "Did you wake up on time today (4).", "options": {"ru": ["Смотри! На улице идёт снег.", "Ты проснулся сегодня вовремя?", "Я собираюсь купить новую тетрадь."], "uk": ["Дивись! Надворі йде сніг.", "Ти прокинувся сьогодні вчасно?", "Я збираюся купити новий зошит."]}, "correct": 1, "xp": 15}, {"sentence": "We don't eat fast food on weekdays (4).", "options": {"ru": ["Мы не едим фастфуд по будням.", "Завтра в это время я буду лететь.", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми не їмо фастфуд у будні.", "Завтра о цій порі я летітиму.", "Ти колись бачив північного оленя?"]}, "correct": 0, "xp": 15}, {"sentence": "The train had left before we arrived (4).", "options": {"ru": ["Она закончит к шести часам.", "Они пишут код уже два часа.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона закінчить до шостої години.", "Вони пишуть код уже дві години.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 2, "xp": 15}, {"sentence": "I am going to buy a new notebook (4).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Я собираюсь купить новую тетрадь.", "Он допустил небольшую ошибку в тесте."], "uk": ["Вона п'є каву щоранку.", "Я збираюся купити новий зошит.", "Він припустився невеликої помилки в тесті."]}, "correct": 1, "xp": 15}, {"sentence": "This time tomorrow I will be flying (4).", "options": {"ru": ["Завтра в это время я буду лететь.", "Смотри! На улице идёт снег.", "Мы посетили Лондон прошлым летом."], "uk": ["Завтра о цій порі я летітиму.", "Дивись! Надворі йде сніг.", "Ми відвідали Лондон минулого літа."]}, "correct": 0, "xp": 15}, {"sentence": "She will have finished by six o'clock (4).", "options": {"ru": ["Ты когда-нибудь видел северного оленя?", "Я позвоню тебе завтра.", "Она закончит к шести часам."], "uk": ["Ти колись бачив північного оленя?", "Я зателефоную тобі завтра.", "Вона закінчить до шостої години."]}, "correct": 2, "xp": 15}, {"sentence": "He made a small mistake in the test (4).", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Он допустил небольшую ошибку в тесте.", "Они пишут код уже два часа."], "uk": ["Вони просто зараз готуються до іспиту.", "Він припустився невеликої помилки в тесті.", "Вони пишуть код уже дві години."]}, "correct": 1, "xp": 15}, {"sentence": "Look! It is snowing outside (4).", "options": {"ru": ["Смотри! На улице идёт снег.", "Она пьёт кофе каждое утро.", "Он уже закончил домашнее задание."], "uk": ["Дивись! Надворі йде сніг.", "Вона п'є каву щоранку.", "Він уже закінчив домашнє завдання."]}, "correct": 0, "xp": 15}, {"sentence": "Have you ever seen a reindeer (4).", "options": {"ru": ["Мы посетили Лондон прошлым летом.", "Ты проснулся сегодня вовремя?", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми відвідали Лондон минулого літа.", "Ти прокинувся сьогодні вчасно?", "Ти колись бачив північного оленя?"]}, "correct": 2, "xp": 15}, {"sentence": "They have been coding for two hours (4).", "options": {"ru": ["Мы не едим фастфуд по будням.", "Они пишут код уже два часа.", "Я позвоню тебе завтра."], "uk": ["Ми не їмо фастфуд у будні.", "Вони пишуть код уже дві години.", "Я зателефоную тобі завтра."]}, "correct": 1, "xp": 15}, {"sentence": "She drinks coffee every morning (5).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Они прямо сейчас готовятся к экзамену.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона п'є каву щоранку.", "Вони просто зараз готуються до іспиту.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 0, "xp": 15}, {"sentence": "We visited London last summer (5).", "options": {"ru": ["Он уже закончил домашнее задание.", "Я собираюсь купить новую тетрадь.", "Мы посетили Лондон прошлым летом."], "uk": ["Він уже закінчив домашнє завдання.", "Я збираюся купити новий зошит.", "Ми відвідали Лондон минулого літа."]}, "correct": 2, "xp": 15}, {"sentence": "I will call you tomorrow (5).", "options": {"ru": ["Завтра в это время я буду лететь.", "Я позвоню тебе завтра.", "Ты проснулся сегодня вовремя?"], "uk": ["Завтра о цій порі я летітиму.", "Я зателефоную тобі завтра.", "Ти прокинувся сьогодні вчасно?"]}, "correct": 1, "xp": 15}, {"sentence": "They are studying for the exam right now (5).", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Мы не едим фастфуд по будням.", "Она закончит к шести часам."], "uk": ["Вони просто зараз готуються до іспиту.", "Ми не їмо фастфуд у будні.", "Вона закінчить до шостої години."]}, "correct": 0, "xp": 15}, {"sentence": "He has already finished his homework (5).", "options": {"ru": ["Поезд ушёл до того, как мы приехали.", "Он допустил небольшую ошибку в тесте.", "Он уже закончил домашнее задание."], "uk": ["Потяг вирушив до того, як ми приїхали.", "Він припустився невеликої помилки в тесті.", "Він уже закінчив домашнє завдання."]}, "correct": 2, "xp": 15}, {"sentence": "Did you wake up on time today (5).", "options": {"ru": ["Смотри! На улице идёт снег.", "Ты проснулся сегодня вовремя?", "Я собираюсь купить новую тетрадь."], "uk": ["Дивись! Надворі йде сніг.", "Ти прокинувся сьогодні вчасно?", "Я збираюся купити новий зошит."]}, "correct": 1, "xp": 15}, {"sentence": "We don't eat fast food on weekdays (5).", "options": {"ru": ["Мы не едим фастфуд по будням.", "Завтра в это время я буду лететь.", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми не їмо фастфуд у будні.", "Завтра о цій порі я летітиму.", "Ти колись бачив північного оленя?"]}, "correct": 0, "xp": 15}, {"sentence": "The train had left before we arrived (5).", "options": {"ru": ["Она закончит к шести часам.", "Они пишут код уже два часа.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона закінчить до шостої години.", "Вони пишуть код уже дві години.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 2, "xp": 15}, {"sentence": "I am going to buy a new notebook (5).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Я собираюсь купить новую тетрадь.", "Он допустил небольшую ошибку в тесте."], "uk": ["Вона п'є каву щоранку.", "Я збираюся купити новий зошит.", "Він припустився невеликої помилки в тесті."]}, "correct": 1, "xp": 15}, {"sentence": "This time tomorrow I will be flying (5).", "options": {"ru": ["Завтра в это время я буду лететь.", "Смотри! На улице идёт снег.", "Мы посетили Лондон прошлым летом."], "uk": ["Завтра о цій порі я летітиму.", "Дивись! Надворі йде сніг.", "Ми відвідали Лондон минулого літа."]}, "correct": 0, "xp": 15}, {"sentence": "She will have finished by six o'clock (5).", "options": {"ru": ["Ты когда-нибудь видел северного оленя?", "Я позвоню тебе завтра.", "Она закончит к шести часам."], "uk": ["Ти колись бачив північного оленя?", "Я зателефоную тобі завтра.", "Вона закінчить до шостої години."]}, "correct": 2, "xp": 15}, {"sentence": "He made a small mistake in the test (5).", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Он допустил небольшую ошибку в тесте.", "Они пишут код уже два часа."], "uk": ["Вони просто зараз готуються до іспиту.", "Він припустився невеликої помилки в тесті.", "Вони пишуть код уже дві години."]}, "correct": 1, "xp": 15}, {"sentence": "Look! It is snowing outside (5).", "options": {"ru": ["Смотри! На улице идёт снег.", "Она пьёт кофе каждое утро.", "Он уже закончил домашнее задание."], "uk": ["Дивись! Надворі йде сніг.", "Вона п'є каву щоранку.", "Він уже закінчив домашнє завдання."]}, "correct": 0, "xp": 15}, {"sentence": "Have you ever seen a reindeer (5).", "options": {"ru": ["Мы посетили Лондон прошлым летом.", "Ты проснулся сегодня вовремя?", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми відвідали Лондон минулого літа.", "Ти прокинувся сьогодні вчасно?", "Ти колись бачив північного оленя?"]}, "correct": 2, "xp": 15}, {"sentence": "They have been coding for two hours (5).", "options": {"ru": ["Мы не едим фастфуд по будням.", "Они пишут код уже два часа.", "Я позвоню тебе завтра."], "uk": ["Ми не їмо фастфуд у будні.", "Вони пишуть код уже дві години.", "Я зателефоную тобі завтра."]}, "correct": 1, "xp": 15}, {"sentence": "She drinks coffee every morning (6).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Они прямо сейчас готовятся к экзамену.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона п'є каву щоранку.", "Вони просто зараз готуються до іспиту.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 0, "xp": 15}, {"sentence": "We visited London last summer (6).", "options": {"ru": ["Он уже закончил домашнее задание.", "Я собираюсь купить новую тетрадь.", "Мы посетили Лондон прошлым летом."], "uk": ["Він уже закінчив домашнє завдання.", "Я збираюся купити новий зошит.", "Ми відвідали Лондон минулого літа."]}, "correct": 2, "xp": 15}, {"sentence": "I will call you tomorrow (6).", "options": {"ru": ["Завтра в это время я буду лететь.", "Я позвоню тебе завтра.", "Ты проснулся сегодня вовремя?"], "uk": ["Завтра о цій порі я летітиму.", "Я зателефоную тобі завтра.", "Ти прокинувся сьогодні вчасно?"]}, "correct": 1, "xp": 15}, {"sentence": "They are studying for the exam right now (6).", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Мы не едим фастфуд по будням.", "Она закончит к шести часам."], "uk": ["Вони просто зараз готуються до іспиту.", "Ми не їмо фастфуд у будні.", "Вона закінчить до шостої години."]}, "correct": 0, "xp": 15}, {"sentence": "He has already finished his homework (6).", "options": {"ru": ["Поезд ушёл до того, как мы приехали.", "Он допустил небольшую ошибку в тесте.", "Он уже закончил домашнее задание."], "uk": ["Потяг вирушив до того, як ми приїхали.", "Він припустився невеликої помилки в тесті.", "Він уже закінчив домашнє завдання."]}, "correct": 2, "xp": 15}, {"sentence": "Did you wake up on time today (6).", "options": {"ru": ["Смотри! На улице идёт снег.", "Ты проснулся сегодня вовремя?", "Я собираюсь купить новую тетрадь."], "uk": ["Дивись! Надворі йде сніг.", "Ти прокинувся сьогодні вчасно?", "Я збираюся купити новий зошит."]}, "correct": 1, "xp": 15}, {"sentence": "We don't eat fast food on weekdays (6).", "options": {"ru": ["Мы не едим фастфуд по будням.", "Завтра в это время я буду лететь.", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми не їмо фастфуд у будні.", "Завтра о цій порі я летітиму.", "Ти колись бачив північного оленя?"]}, "correct": 0, "xp": 15}, {"sentence": "The train had left before we arrived (6).", "options": {"ru": ["Она закончит к шести часам.", "Они пишут код уже два часа.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона закінчить до шостої години.", "Вони пишуть код уже дві години.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 2, "xp": 15}, {"sentence": "I am going to buy a new notebook (6).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Я собираюсь купить новую тетрадь.", "Он допустил небольшую ошибку в тесте."], "uk": ["Вона п'є каву щоранку.", "Я збираюся купити новий зошит.", "Він припустився невеликої помилки в тесті."]}, "correct": 1, "xp": 15}, {"sentence": "This time tomorrow I will be flying (6).", "options": {"ru": ["Завтра в это время я буду лететь.", "Смотри! На улице идёт снег.", "Мы посетили Лондон прошлым летом."], "uk": ["Завтра о цій порі я летітиму.", "Дивись! Надворі йде сніг.", "Ми відвідали Лондон минулого літа."]}, "correct": 0, "xp": 15}, {"sentence": "She will have finished by six o'clock (6).", "options": {"ru": ["Ты когда-нибудь видел северного оленя?", "Я позвоню тебе завтра.", "Она закончит к шести часам."], "uk": ["Ти колись бачив північного оленя?", "Я зателефоную тобі завтра.", "Вона закінчить до шостої години."]}, "correct": 2, "xp": 15}, {"sentence": "He made a small mistake in the test (6).", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Он допустил небольшую ошибку в тесте.", "Они пишут код уже два часа."], "uk": ["Вони просто зараз готуються до іспиту.", "Він припустився невеликої помилки в тесті.", "Вони пишуть код уже дві години."]}, "correct": 1, "xp": 15}, {"sentence": "Look! It is snowing outside (6).", "options": {"ru": ["Смотри! На улице идёт снег.", "Она пьёт кофе каждое утро.", "Он уже закончил домашнее задание."], "uk": ["Дивись! Надворі йде сніг.", "Вона п'є каву щоранку.", "Він уже закінчив домашнє завдання."]}, "correct": 0, "xp": 15}, {"sentence": "Have you ever seen a reindeer (6).", "options": {"ru": ["Мы посетили Лондон прошлым летом.", "Ты проснулся сегодня вовремя?", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми відвідали Лондон минулого літа.", "Ти прокинувся сьогодні вчасно?", "Ти колись бачив північного оленя?"]}, "correct": 2, "xp": 15}, {"sentence": "They have been coding for two hours (6).", "options": {"ru": ["Мы не едим фастфуд по будням.", "Они пишут код уже два часа.", "Я позвоню тебе завтра."], "uk": ["Ми не їмо фастфуд у будні.", "Вони пишуть код уже дві години.", "Я зателефоную тобі завтра."]}, "correct": 1, "xp": 15}, {"sentence": "She drinks coffee every morning (7).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Они прямо сейчас готовятся к экзамену.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона п'є каву щоранку.", "Вони просто зараз готуються до іспиту.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 0, "xp": 15}, {"sentence": "We visited London last summer (7).", "options": {"ru": ["Он уже закончил домашнее задание.", "Я собираюсь купить новую тетрадь.", "Мы посетили Лондон прошлым летом."], "uk": ["Він уже закінчив домашнє завдання.", "Я збираюся купити новий зошит.", "Ми відвідали Лондон минулого літа."]}, "correct": 2, "xp": 15}, {"sentence": "I will call you tomorrow (7).", "options": {"ru": ["Завтра в это время я буду лететь.", "Я позвоню тебе завтра.", "Ты проснулся сегодня вовремя?"], "uk": ["Завтра о цій порі я летітиму.", "Я зателефоную тобі завтра.", "Ти прокинувся сьогодні вчасно?"]}, "correct": 1, "xp": 15}, {"sentence": "They are studying for the exam right now (7).", "options": {"ru": ["Они прямо сейчас готовятся к экзамену.", "Мы не едим фастфуд по будням.", "Она закончит к шести часам."], "uk": ["Вони просто зараз готуються до іспиту.", "Ми не їмо фастфуд у будні.", "Вона закінчить до шостої години."]}, "correct": 0, "xp": 15}, {"sentence": "He has already finished his homework (7).", "options": {"ru": ["Поезд ушёл до того, как мы приехали.", "Он допустил небольшую ошибку в тесте.", "Он уже закончил домашнее задание."], "uk": ["Потяг вирушив до того, як ми приїхали.", "Він припустився невеликої помилки в тесті.", "Він уже закінчив домашнє завдання."]}, "correct": 2, "xp": 15}, {"sentence": "Did you wake up on time today (7).", "options": {"ru": ["Смотри! На улице идёт снег.", "Ты проснулся сегодня вовремя?", "Я собираюсь купить новую тетрадь."], "uk": ["Дивись! Надворі йде сніг.", "Ти прокинувся сьогодні вчасно?", "Я збираюся купити новий зошит."]}, "correct": 1, "xp": 15}, {"sentence": "We don't eat fast food on weekdays (7).", "options": {"ru": ["Мы не едим фастфуд по будням.", "Завтра в это время я буду лететь.", "Ты когда-нибудь видел северного оленя?"], "uk": ["Ми не їмо фастфуд у будні.", "Завтра о цій порі я летітиму.", "Ти колись бачив північного оленя?"]}, "correct": 0, "xp": 15}, {"sentence": "The train had left before we arrived (7).", "options": {"ru": ["Она закончит к шести часам.", "Они пишут код уже два часа.", "Поезд ушёл до того, как мы приехали."], "uk": ["Вона закінчить до шостої години.", "Вони пишуть код уже дві години.", "Потяг вирушив до того, як ми приїхали."]}, "correct": 2, "xp": 15}, {"sentence": "I am going to buy a new notebook (7).", "options": {"ru": ["Она пьёт кофе каждое утро.", "Я собираюсь купить новую тетрадь.", "Он допустил небольшую ошибку в тесте."], "uk": ["Вона п'є каву щоранку.", "Я збираюся купити новий зошит.", "Він припустився невеликої помилки в тесті."]}, "correct": 1, "xp": 15}, {"sentence": "This time tomorrow I will be flying (7).", "options": {"ru": ["Завтра в это время я буду лететь.", "Смотри! На улице идёт снег.", "Мы посетили Лондон прошлым летом."], "uk": ["Завтра о цій порі я летітиму.", "Дивись! Надворі йде сніг.", "Ми відвідали Лондон минулого літа."]}, "correct": 0, "xp": 15}];
+
+    const READING_TEXTS = [{"title": {"ru": "Учебный текст #1", "uk": "Навчальний текст #1"}, "passage": "Part 1: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #2", "uk": "Навчальний текст #2"}, "passage": "Part 2: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #3", "uk": "Навчальний текст #3"}, "passage": "Part 3: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #4", "uk": "Навчальний текст #4"}, "passage": "Part 4: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #5", "uk": "Навчальний текст #5"}, "passage": "Part 5: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #6", "uk": "Навчальний текст #6"}, "passage": "Part 6: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #7", "uk": "Навчальний текст #7"}, "passage": "Part 7: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #8", "uk": "Навчальний текст #8"}, "passage": "Part 8: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #9", "uk": "Навчальний текст #9"}, "passage": "Part 9: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #10", "uk": "Навчальний текст #10"}, "passage": "Part 10: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #11", "uk": "Навчальний текст #11"}, "passage": "Part 11: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #12", "uk": "Навчальний текст #12"}, "passage": "Part 12: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #13", "uk": "Навчальний текст #13"}, "passage": "Part 13: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #14", "uk": "Навчальний текст #14"}, "passage": "Part 14: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #15", "uk": "Навчальний текст #15"}, "passage": "Part 15: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #16", "uk": "Навчальний текст #16"}, "passage": "Part 16: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #17", "uk": "Навчальний текст #17"}, "passage": "Part 17: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #18", "uk": "Навчальний текст #18"}, "passage": "Part 18: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #19", "uk": "Навчальний текст #19"}, "passage": "Part 19: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #20", "uk": "Навчальний текст #20"}, "passage": "Part 20: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #21", "uk": "Навчальний текст #21"}, "passage": "Part 21: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #22", "uk": "Навчальний текст #22"}, "passage": "Part 22: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #23", "uk": "Навчальний текст #23"}, "passage": "Part 23: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}, {"title": {"ru": "Учебный текст #24", "uk": "Навчальний текст #24"}, "passage": "Part 24: Every morning Leo wakes up on time and checks his schedule. Yesterday he corrected a mistake on the map and prepared a clear plan. Today he is practicing English with his neighbor, and tomorrow he will finish the mission.", "questions": [{"prompt": {"ru": "Когда Лео просыпается?", "uk": "Коли Лео прокидається?"}, "options": {"ru": ["Вовремя каждое утро", "Только по праздникам", "В полночь"], "uk": ["Вчасно щоранку", "Лише на свята", "Опівночі"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он исправил вчера?", "uk": "Що він виправив учора?"}, "options": {"ru": ["Ошибку на карте", "Сломанный велосипед", "Расписание поездов"], "uk": ["Помилку на мапі", "Зламаний велосипед", "Розклад потягів"]}, "correct": 0, "xp": 15}, {"prompt": {"ru": "Что он сделает завтра?", "uk": "Що він зробить завтра?"}, "options": {"ru": ["Закончит миссию", "Переедет в другой город", "Купит машину"], "uk": ["Завершить місію", "Переїде в інше місто", "Купить машину"]}, "correct": 0, "xp": 15}]}];
+
+    const DEFAULT_FILTER = ["present_simple", "past_simple", "future_simple"];
+    const STORAGE_KEY = "english_flow_state_v5";
+
+    let state = {
+      lang: "ru",
+      dark: true,
+      sound: true,
+      goal: 30,
+      xpToday: 0,
+      streak: 1,
+      selectedTenses: [...DEFAULT_FILTER],
+      taskMode: "grammar",
+      gCursor: 0,
+      tCursor: 0,
+      rTextIdx: 0,
+      rQIdx: 0,
+      vocab: [
+        { word: "mistake", date: "today" },
+        { word: "on time", date: "today" },
+        { word: "wake up", date: "today" },
+        { word: "chimney", date: "today" },
+        { word: "reindeer", date: "today" },
+        { word: "sleigh", date: "today" }
+      ]
+    };
+
+    let currentTenseTab = "present";
+    let answered = false;
+    let selectedWordCandidate = "";
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) state = { ...state, ...saved };
+      } catch (e) {}
+      if (!Array.isArray(state.selectedTenses)) state.selectedTenses = [...DEFAULT_FILTER];
+      if (!Array.isArray(state.vocab)) state.vocab = [];
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function t(key) { return I18N[state.lang]?.[key] ?? I18N.ru[key]; }
+
+    function playBeep(isCorrect) {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = isCorrect ? 660 : 220;
+        osc.type = isCorrect ? "sine" : "triangle";
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+        osc.start(); osc.stop(ctx.currentTime + 0.18);
+      } catch (e) {}
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("light", !state.dark);
+      document.documentElement.lang = state.lang;
+      const meta = document.getElementById("meta-theme-color");
+      if (meta) meta.setAttribute("content", state.dark ? "#0f172a" : "#f1f5f9");
+    }
+
+    function applyTexts() {
+      document.getElementById("ui-brand-sub").textContent = t("brandSub");
+      document.getElementById("ui-days").textContent = t("days");
+      document.getElementById("ui-menu-tenses").textContent = t("menuTenses");
+      document.getElementById("ui-menu-tenses-desc").textContent = t("menuTensesDesc");
+      document.getElementById("ui-menu-tasks").textContent = t("menuTasks");
+      document.getElementById("ui-menu-tasks-desc").textContent = t("menuTasksDesc");
+      document.getElementById("ui-menu-vocab").textContent = t("menuVocab");
+      document.getElementById("ui-menu-vocab-desc").textContent = t("menuVocabDesc");
+      document.getElementById("ui-menu-settings").textContent = t("menuSettings");
+      document.getElementById("ui-menu-settings-desc").textContent = t("menuSettingsDesc");
+
+      document.getElementById("ui-title-tenses").textContent = t("titleTenses");
+      document.getElementById("ui-title-tasks").textContent = t("titleTasks");
+      document.getElementById("ui-title-vocab").textContent = t("titleVocab");
+      document.getElementById("ui-title-settings").textContent = t("titleSettings");
+
+      document.getElementById("mode-grammar").textContent = t("modeGrammar");
+      document.getElementById("mode-translate").textContent = t("modeTranslate");
+      document.getElementById("mode-reading").textContent = t("modeReading");
+
+      document.getElementById("ui-filter-label").textContent = t("filterLabel");
+      document.getElementById("btn-select-all").textContent = t("selectAll");
+      document.getElementById("btn-reset-filter").textContent = t("resetFilter");
+      document.getElementById("btn-next").textContent = t("nextQuestion");
+
+      document.getElementById("ui-vocab-tip").textContent = t("vocabTip");
+      document.getElementById("ui-vocab-today").textContent = t("vocabToday");
+      document.getElementById("ui-fab-add").textContent = t("fabAdd");
+
+      document.getElementById("ui-lang-title").textContent = t("langTitle");
+      document.getElementById("ui-lang-sub").textContent = t("langSub");
+      document.getElementById("ui-dark-title").textContent = t("darkTitle");
+      document.getElementById("ui-dark-sub").textContent = t("darkSub");
+      document.getElementById("ui-sound-title").textContent = t("soundTitle");
+      document.getElementById("ui-sound-sub").textContent = t("soundSub");
+      document.getElementById("ui-goal-title").textContent = t("goalTitle");
+      document.getElementById("ui-goal-sub").textContent = t("goalSub");
+      document.getElementById("btn-reset-progress").textContent = t("resetProgress");
+    }
+
+    function refreshMenuUI() {
+      document.getElementById("streak-count").textContent = state.streak;
+      document.getElementById("xp-today").textContent = state.xpToday;
+      document.getElementById("xp-goal").textContent = state.goal;
+      const pct = Math.min(100, Math.round((state.xpToday / state.goal) * 100));
+      document.getElementById("xp-bar").style.width = pct + "%";
+    }
+
+    function openScreen(name) {
+      hideFab();
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById("screen-" + name).classList.add("active");
+      if (name === "menu") refreshMenuUI();
+      if (name === "tenses") switchTenseTab(currentTenseTab);
+      if (name === "tasks") {
+        renderChips();
+        syncTaskModeUI();
+        renderTask();
+      }
+      if (name === "vocab") renderVocab();
+      if (name === "settings") {
+        document.getElementById("select-lang").value = state.lang;
+        document.getElementById("toggle-dark").checked = state.dark;
+        document.getElementById("toggle-sound").checked = state.sound;
+        document.getElementById("select-goal").value = String(state.goal);
+      }
+    }
+
+    function switchTenseTab(tab) {
+      currentTenseTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      renderTenses(tab);
+    }
+
+    function formatWho(who) {
+      if (who === "ALL_PRONOUNS") return t("allPronouns");
+      if (who === "ALL_AUX_DID") return `Did + ${t("allPlusAux")}`;
+      if (who === "ALL_AUX_HAD") return `Had + ${t("allPlusAux")}`;
+      if (who === "ALL_AUX_WILL") return `Will + ${t("allPlusAux")}`;
+      return who;
+    }
+
+    function renderBranchBlock(sign, signClass, title, rows) {
+      return `
+        <div class="formula-block">
+          <div class="formula-top"><span class="f-sign ${signClass}">${sign}</span><span>${title}</span></div>
+          <div class="pronoun-branches">
+            ${rows.map(r => `<div class="branch-row"><div class="branch-who">${formatWho(r.who)}</div><div class="branch-verb">${r.verb}</div></div>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTenses(tab) {
+      const container = document.getElementById("tenses-list");
+      const list = TENSES_DATA[tab] || [];
+      const tagClass = tab === "past" ? "past" : (tab === "future" ? "future" : "");
+      container.innerHTML = list.map(item => `
+        <div class="tense-card">
+          <div class="tense-head">
+            <div><div class="tense-name">${item.name}</div><div class="tense-ru-name">${item.ruName[state.lang] || item.ruName.ru}</div></div>
+            <div class="tense-tag ${tagClass}">${item.tag[state.lang] || item.tag.ru}</div>
+          </div>
+          <div class="tense-when">${item.when[state.lang] || item.when.ru}</div>
+          <div>
+            <div class="section-label">${t("formulasLabel")}</div>
+            <div class="formulas-grid">
+              ${renderBranchBlock("+", "f-plus", t("plusLabel"), item.branches.plus)}
+              ${renderBranchBlock("−", "f-minus", t("minusLabel"), item.branches.minus)}
+              ${renderBranchBlock("?", "f-quest", t("questLabel"), item.branches.quest)}
+            </div>
+          </div>
+          <div>
+            <div class="section-label">${t("markersLabel")}</div>
+            <div class="markers-wrap">${item.markers.map(m => `<span class="marker-chip">${m}</span>`).join("")}</div>
+          </div>
+          <div>
+            <div class="section-label">${t("examplesLabel")}</div>
+            <div class="examples-box">
+              ${item.examples.map(ex => `<div><div class="ex-en">${ex.en}</div><div class="ex-ru">${ex[state.lang] || ex.ru}</div></div>`).join("")}
+            </div>
+          </div>
+          <div class="tip-box"><strong>${t("tipLabel")}</strong> ${item.tip[state.lang] || item.tip.ru}</div>
+        </div>
+      `).join("");
+    }
+
+    function switchTaskMode(mode) {
+      state.taskMode = mode;
+      saveState();
+      syncTaskModeUI();
+      renderTask();
+    }
+
+    function syncTaskModeUI() {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("mode-" + state.taskMode).classList.add("active");
+      document.getElementById("grammar-controls").style.display = state.taskMode === "grammar" ? "block" : "none";
+      document.getElementById("reading-box").style.display = state.taskMode === "reading" ? "block" : "none";
+    }
+
+    function renderChips() {
+      const container = document.getElementById("tense-chips");
+      container.innerHTML = Object.keys(TENSE_LABELS).map(id => {
+        const active = state.selectedTenses.includes(id) ? "active" : "";
+        return `<button class="tense-chip ${active}" onclick="toggleTenseFilter('${id}')">${TENSE_LABELS[id]}</button>`;
+      }).join("");
+    }
+
+    function toggleTenseFilter(id) {
+      const idx = state.selectedTenses.indexOf(id);
+      if (idx >= 0) state.selectedTenses.splice(idx, 1);
+      else state.selectedTenses.push(id);
+      state.gCursor = 0;
+      saveState(); renderChips(); renderTask();
+    }
+
+    function selectAllTenses() {
+      state.selectedTenses = Object.keys(TENSE_LABELS);
+      state.gCursor = 0; saveState(); renderChips(); renderTask();
+    }
+
+    function resetFilterDefault() {
+      state.selectedTenses = [...DEFAULT_FILTER];
+      state.gCursor = 0; saveState(); renderChips(); renderTask();
+    }
+
+    function renderTask() {
+      answered = false;
+      const opts = document.getElementById("quiz-options");
+      const feedback = document.getElementById("quiz-feedback");
+      const hint = document.getElementById("quiz-hint");
+      const nextBtn = document.getElementById("btn-next");
+      const readingBox = document.getElementById("reading-box");
+
+      feedback.textContent = "";
+      nextBtn.style.display = "none";
+      hint.textContent = "";
+
+      if (state.taskMode === "grammar") {
+        readingBox.style.display = "none";
+        const pool = state.selectedTenses.length
+          ? GRAMMAR_QUESTIONS.filter(q => state.selectedTenses.includes(q.tense))
+          : [];
+        if (!pool.length) {
+          document.getElementById("quiz-progress").textContent = t("questionOf")(0, 0);
+          document.getElementById("quiz-tense-badge").textContent = "—";
+          document.getElementById("quiz-reward").textContent = "+0 XP";
+          document.getElementById("quiz-prompt").textContent = t("noQuestions");
+          opts.innerHTML = "";
+          return;
+        }
+        const idx = state.gCursor % pool.length;
+        const q = pool[idx];
+        document.getElementById("quiz-progress").textContent = t("questionOf")(idx + 1, pool.length);
+        document.getElementById("quiz-tense-badge").textContent = TENSE_LABELS[q.tense];
+        document.getElementById("quiz-reward").textContent = `+${q.xp} XP`;
+        document.getElementById("quiz-prompt").textContent = q.prompt;
+        buildOptions(opts, q.options, q.correct, q.xp, q.hint[state.lang] || q.hint.ru);
+      } else if (state.taskMode === "translate") {
+        readingBox.style.display = "none";
+        const idx = state.tCursor % TRANSLATE_QUESTIONS.length;
+        const q = TRANSLATE_QUESTIONS[idx];
+        const choices = q.options[state.lang] || q.options.ru;
+        document.getElementById("quiz-progress").textContent = t("questionOf")(idx + 1, TRANSLATE_QUESTIONS.length);
+        document.getElementById("quiz-tense-badge").textContent = t("modeTranslate");
+        document.getElementById("quiz-reward").textContent = `+${q.xp} XP`;
+        document.getElementById("quiz-prompt").textContent = q.sentence;
+        const h = state.lang === "uk" ? "Обери точний переклад речення українською." : "Выбери точный перевод предложения на русский.";
+        buildOptions(opts, choices, q.correct, q.xp, h);
+      } else {
+        const textObj = READING_TEXTS[state.rTextIdx % READING_TEXTS.length];
+        const q = textObj.questions[state.rQIdx % textObj.questions.length];
+        const choices = q.options[state.lang] || q.options.ru;
+        readingBox.style.display = "block";
+        readingBox.innerHTML = `<div class="reading-title">${textObj.title[state.lang] || textObj.title.ru}</div><div>${textObj.passage}</div>`;
+        document.getElementById("quiz-progress").textContent = t("questionOf")(state.rQIdx + 1, textObj.questions.length);
+        document.getElementById("quiz-tense-badge").textContent = t("modeReading");
+        document.getElementById("quiz-reward").textContent = `+${q.xp} XP`;
+        document.getElementById("quiz-prompt").textContent = q.prompt[state.lang] || q.prompt.ru;
+        buildOptions(opts, choices, q.correct, q.xp, "");
+      }
+    }
+
+    function buildOptions(container, choices, correctIdx, xp, hintText) {
+      container.innerHTML = "";
+      choices.forEach((text, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = text;
+        btn.onclick = () => {
+          if (answered) return;
+          const feedback = document.getElementById("quiz-feedback");
+          const hint = document.getElementById("quiz-hint");
+          if (i === correctIdx) {
+            answered = true;
+            btn.classList.add("correct");
+            feedback.textContent = t("correct")(xp);
+            feedback.style.color = "var(--green)";
+            if (hintText) hint.textContent = hintText;
+            state.xpToday += xp;
+            saveState(); refreshMenuUI(); playBeep(true);
+            document.getElementById("btn-next").style.display = "block";
+          } else {
+            btn.classList.add("wrong");
+            feedback.textContent = t("wrong");
+            feedback.style.color = "var(--red)";
+            if (hintText) hint.textContent = t("hintPrefix") + hintText;
+            playBeep(false);
+          }
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function nextTask() {
+      if (state.taskMode === "grammar") {
+        const pool = GRAMMAR_QUESTIONS.filter(q => state.selectedTenses.includes(q.tense));
+        if (pool.length) state.gCursor = (state.gCursor + 1) % pool.length;
+      } else if (state.taskMode === "translate") {
+        state.tCursor = (state.tCursor + 1) % TRANSLATE_QUESTIONS.length;
+      } else {
+        const textObj = READING_TEXTS[state.rTextIdx % READING_TEXTS.length];
+        if (state.rQIdx + 1 < textObj.questions.length) {
+          state.rQIdx += 1;
+        } else {
+          state.rQIdx = 0;
+          state.rTextIdx = (state.rTextIdx + 1) % READING_TEXTS.length;
+        }
+      }
+      saveState();
+      renderTask();
+    }
+
+    /* Vocabulary & Selection FAB */
+    function getTranslationForWord(word) {
+      const key = word.toLowerCase().trim();
+      if (DICTIONARY[key]) return DICTIONARY[key][state.lang] || DICTIONARY[key].ru;
+      return state.lang === "uk" ? "слово зі словника" : "слово из словаря";
+    }
+
+    function renderVocab() {
+      const grid = document.getElementById("vocab-grid");
+      document.getElementById("vocab-count").textContent = t("wordsCount")(state.vocab.length);
+      grid.innerHTML = state.vocab.map((item, idx) => {
+        const trans = getTranslationForWord(item.word);
+        return `
+          <div class="vocab-card">
+            <div class="vocab-top">
+              <div class="vocab-status"><span class="vocab-dot"></span>${t("vocabNew")}</div>
+              <button class="vocab-speak" onclick="speakWord('${item.word.replace(/'/g, "\'")}')">🔊</button>
+            </div>
+            <div class="vocab-word">${item.word}</div>
+            <div class="vocab-trans">${trans}</div>
+            <div class="vocab-footer">
+              <span>${t("vocabToday")}</span>
+              <button class="vocab-del" onclick="deleteVocabWord(${idx})">${t("vocabDelete")}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function deleteVocabWord(idx) {
+      state.vocab.splice(idx, 1);
+      saveState();
+      renderVocab();
+    }
+
+    function speakWord(word) {
+      try {
+        if ("speechSynthesis" in window) {
+          const u = new SpeechSynthesisUtterance(word);
+          u.lang = "en-US";
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function hideFab() {
+      document.getElementById("selection-fab").style.display = "none";
+      selectedWordCandidate = "";
+    }
+
+    function addSelectedWordToVocab() {
+      if (!selectedWordCandidate) return;
+      const clean = selectedWordCandidate.trim();
+      const exists = state.vocab.some(v => v.word.toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        state.vocab.unshift({ word: clean, date: "today" });
+        saveState();
+      }
+      hideFab();
+      window.getSelection()?.removeAllRanges();
+      alert(t("addedToVocab")(clean));
+    }
+
+    document.addEventListener("selectionchange", () => {
+      const sel = window.getSelection();
+      const fab = document.getElementById("selection-fab");
+      if (!sel || sel.isCollapsed) {
+        setTimeout(() => {
+          const s2 = window.getSelection();
+          if (!s2 || s2.isCollapsed) hideFab();
+        }, 180);
+        return;
+      }
+      const raw = sel.toString().replace(/[^A-Za-z\s'-]/g, "").trim();
+      if (!raw || raw.length > 32 || !/[A-Za-z]/.test(raw)) {
+        hideFab();
+        return;
+      }
+      const range = sel.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) return;
+      selectedWordCandidate = raw;
+      fab.style.left = Math.max(70, Math.min(window.innerWidth - 70, rect.left + rect.width / 2)) + "px";
+      fab.style.top = Math.max(48, rect.top - 10) + "px";
+      fab.style.display = "flex";
+    });
+
+    function updateSettings() {
+      state.lang = document.getElementById("select-lang").value;
+      state.dark = document.getElementById("toggle-dark").checked;
+      state.sound = document.getElementById("toggle-sound").checked;
+      state.goal = parseInt(document.getElementById("select-goal").value, 10) || 30;
+      applyTheme(); applyTexts(); refreshMenuUI();
+      renderTenses(currentTenseTab); renderChips(); renderTask(); renderVocab();
+      saveState();
+    }
+
+    function resetProgress() {
+      if (!confirm(t("resetConfirm"))) return;
+      state.xpToday = 0; state.gCursor = 0; state.tCursor = 0; state.rTextIdx = 0; state.rQIdx = 0; state.streak = 1;
+      saveState(); refreshMenuUI(); openScreen("menu");
+    }
+
+
+    const ACCOUNTS_KEY = "english_flow_accounts_v1";
+    const ACTIVE_USER_KEY = "english_flow_active_user_v1";
+    let deferredPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("btn-install-pwa");
+      if (btn) btn.style.display = "block";
+    });
+
+    function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(() => {
+        deferredPrompt = null;
+        const btn = document.getElementById("btn-install-pwa");
+        if (btn) btn.style.display = "none";
+      });
+    }
+
+    function getAccounts() {
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {}; } catch (e) { return {}; }
+    }
+
+    function saveAccounts(accounts) {
+      try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); } catch (e) {}
+    }
+
+    function getActiveUser() {
+      try { return localStorage.getItem(ACTIVE_USER_KEY) || ""; } catch (e) { return ""; }
+    }
+
+    function setActiveUser(username) {
+      try {
+        if (username) localStorage.setItem(ACTIVE_USER_KEY, username);
+        else localStorage.removeItem(ACTIVE_USER_KEY);
+      } catch (e) {}
+    }
+
+    function syncAccountProfileToStorage() {
+      const user = getActiveUser();
+      if (!user) return;
+      const accounts = getAccounts();
+      if (accounts[user]) {
+        accounts[user].state = { ...state };
+        saveAccounts(accounts);
+      }
+    }
+
+    const _origSaveState = saveState;
+    saveState = function() {
+      _origSaveState();
+      syncAccountProfileToStorage();
+    };
+
+    function renderAccountUI() {
+      const user = getActiveUser();
+      const pill = document.getElementById("ui-account-pill");
+      const outBox = document.getElementById("account-logged-out");
+      const inBox = document.getElementById("account-logged-in");
+      const nameEl = document.getElementById("account-active-name");
+
+      if (user) {
+        if (pill) pill.textContent = user;
+        if (outBox) outBox.style.display = "none";
+        if (inBox) inBox.style.display = "flex";
+        if (nameEl) nameEl.textContent = user;
+      } else {
+        if (pill) pill.textContent = state.lang === "uk" ? "Акаунт" : "Аккаунт";
+        if (outBox) outBox.style.display = "flex";
+        if (inBox) inBox.style.display = "none";
+      }
+    }
+
+    function registerAccount() {
+      const u = (document.getElementById("auth-username").value || "").trim().toLowerCase();
+      const p = document.getElementById("auth-password").value || "";
+      const fb = document.getElementById("auth-feedback");
+      if (!u || p.length < 3) {
+        fb.style.color = "var(--red)";
+        fb.textContent = state.lang === "uk" ? "Введіть ім'я та пароль (від 3 символів)." : "Введите имя и пароль (от 3 символов).";
+        return;
+      }
+      const accounts = getAccounts();
+      if (accounts[u]) {
+        fb.style.color = "var(--red)";
+        fb.textContent = state.lang === "uk" ? "Такий акаунт уже існує." : "Такой аккаунт уже существует.";
+        return;
+      }
+      accounts[u] = { password: p, state: { ...state } };
+      saveAccounts(accounts);
+      setActiveUser(u);
+      fb.style.color = "var(--green)";
+      fb.textContent = state.lang === "uk" ? "Акаунт створено!" : "Аккаунт создан!";
+      renderAccountUI();
+    }
+
+    function loginAccount() {
+      const u = (document.getElementById("auth-username").value || "").trim().toLowerCase();
+      const p = document.getElementById("auth-password").value || "";
+      const fb = document.getElementById("auth-feedback");
+      const accounts = getAccounts();
+      if (!accounts[u] || accounts[u].password !== p) {
+        fb.style.color = "var(--red)";
+        fb.textContent = state.lang === "uk" ? "Невірне ім'я або пароль." : "Неверное имя или пароль.";
+        return;
+      }
+      setActiveUser(u);
+      state = { ...state, ...(accounts[u].state || {}) };
+      _origSaveState();
+      applyTheme(); applyTexts(); refreshMenuUI(); renderVocab();
+      fb.style.color = "var(--green)";
+      fb.textContent = state.lang === "uk" ? "Вхід виконано!" : "Вход выполнен!";
+      renderAccountUI();
+    }
+
+    function logoutAccount() {
+      syncAccountProfileToStorage();
+      setActiveUser("");
+      renderAccountUI();
+    }
+
+    function exportBackup() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ user: getActiveUser() || "guest", state }, null, 2));
+      const a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "english-flow-backup.json");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // Inline dynamic PWA manifest for standalone launch
+    try {
+      const manifest = {
+        name: "English Flow",
+        short_name: "English Flow",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#0f172a",
+        icons: []
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch (e) {}
+
+    const _origOpenScreen = openScreen;
+    openScreen = function(name) {
+      _origOpenScreen(name);
+      if (name === "account") renderAccountUI();
+    };
+
+        loadState();
+    applyTheme();
+    applyTexts();
+    renderTenses("present");
+    renderChips();
+    renderVocab();
+    refreshMenuUI();
+    renderAccountUI();
+  </script>
+</body>
+</html>
