@@ -64,6 +64,7 @@
       width: 100%; max-width: 520px; min-height: 100dvh;
       padding: env(safe-area-inset-top, 16px) 18px env(safe-area-inset-bottom, 32px);
       display: flex; flex-direction: column;
+      position: relative; z-index: 2;
     }
 
     .screen { display: none; flex-direction: column; gap: 14px; flex: 1; animation: duoPop 0.18s ease-out; }
@@ -350,9 +351,47 @@
       padding: 9px 14px; font-size: 13px; font-weight: 900;
       cursor: pointer; transform: translate(-50%, -100%);
     }
+
+    /* === Новогодний режим (аккуратные леденцы + лёгкий снег) === */
+    .snow-layer {
+      position: fixed; inset: 0; pointer-events: none;
+      z-index: 1; overflow: hidden; display: none;
+    }
+    body.newyear .snow-layer { display: block; }
+    .snowflake {
+      position: absolute; top: -12px;
+      color: rgba(255, 255, 255, 0.72);
+      user-select: none;
+      animation: snowFall linear infinite;
+    }
+    body.light .snowflake { color: rgba(20, 83, 61, 0.26); }
+    @keyframes snowFall {
+      0%   { transform: translateY(-10px) translateX(0); opacity: 0; }
+      12%  { opacity: 0.9; }
+      100% { transform: translateY(105vh) translateX(20px); opacity: 0.2; }
+    }
+    body.newyear .streak-card { position: relative; overflow: hidden; }
+    body.newyear .streak-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+      background: repeating-linear-gradient(-45deg, #e84a27 0 10px, #ffffff 10px 20px);
+    }
+    body.newyear .progress-fill {
+      background: repeating-linear-gradient(-45deg, #e84a27 0 10px, #fff4f0 10px 18px);
+    }
+    body.newyear .logo-badge { position: relative; }
+    body.newyear .logo-badge::after {
+      content: "🍬"; position: absolute; top: -8px; right: -8px;
+      font-size: 15px; transform: rotate(18deg);
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+    }
+    body.newyear .btn-primary,
+    body.newyear .btn-next {
+      background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.14) 0 8px, transparent 8px 16px);
+    }
   </style>
 </head>
 <body>
+  <div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
   <button id="selection-fab" onclick="addSelectedWordToVocab()">＋ <span id="ui-fab-add">В словник</span></button>
 
   <div class="app-shell">
@@ -505,6 +544,10 @@
           <label class="switch"><input type="checkbox" id="toggle-dark" onchange="updateSettings()" /><span class="slider"></span></label>
         </div>
         <div class="setting-row">
+          <div><div class="setting-title" id="ui-ny-title">🎄 Новогодний режим</div><div class="setting-sub" id="ui-ny-sub">Снег и акценты с леденцами</div></div>
+          <label class="switch"><input type="checkbox" id="toggle-newyear" onchange="updateSettings()" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
           <div><div class="setting-title" id="ui-sound-title">Звуковые эффекты</div><div class="setting-sub" id="ui-sound-sub">Сигналы при ответах</div></div>
           <label class="switch"><input type="checkbox" id="toggle-sound" onchange="updateSettings()" /><span class="slider"></span></label>
         </div>
@@ -586,6 +629,7 @@
         markersLabel: "Слова-маркеры", examplesLabel: "Примеры", allPronouns: "Все местоимения", allPlusAux: "Все",
         langTitle: "Язык интерфейса", langSub: "Русский или украинский",
         darkTitle: "Тёмная тема", darkSub: "Комфорт для глаз вечером",
+        nyTitle: "🎄 Новогодний режим", nySub: "Снег и акценты с леденцами",
         soundTitle: "Звуковые эффекты", soundSub: "Сигналы при ответах",
         goalTitle: "Цель на день", goalSub: "Сколько XP набирать ежедневно",
         resetProgress: "Сбросить весь прогресс", resetConfirm: "Сбросить XP и прогресс вопросов?",
@@ -610,6 +654,7 @@
         markersLabel: "Слова-маркери", examplesLabel: "Приклади", allPronouns: "Усі займенники", allPlusAux: "Усі",
         langTitle: "Мова інтерфейсу", langSub: "Українська або російська",
         darkTitle: "Темна тема", darkSub: "Комфорт для очей увечері",
+        nyTitle: "🎄 Новорічний режим", nySub: "Сніг та акценти з льодяниками",
         soundTitle: "Звукові ефекти", soundSub: "Сигнали під час відповідей",
         goalTitle: "Мета на день", goalSub: "Скільки XP набирати щодня",
         resetProgress: "Скинути весь прогрес", resetConfirm: "Скинути XP та прогрес запитань?",
@@ -846,7 +891,7 @@
     const STORAGE_KEY = "eloria_flow_state_v6";
 
     let state = {
-      lang: "ru", dark: true, sound: true, goal: 30, xpToday: 0, streak: 1,
+      lang: "ru", dark: true, newYear: true, sound: true, goal: 30, xpToday: 0, streak: 1,
       selectedTenses: [...DEFAULT_FILTER], taskMode: "grammar",
       gPool: [], gPos: 0, tPool: [], tPos: 0, rPool: [], rPos: 0, rQIdx: 0,
       lastGrammarPrompt: "", lastTranslateSentence: "",
@@ -916,16 +961,37 @@
       } catch (e) {}
     }
 
+    function renderSnow() {
+      const layer = document.getElementById("snow-layer");
+      if (!layer) return;
+      if (!state.newYear) { layer.innerHTML = ""; return; }
+      if (layer.children.length > 0) return;
+
+      const glyphs = ["❄", "•", "❅", "·"];
+      for (let i = 0; i < 18; i++) {
+        const s = document.createElement("span");
+        s.className = "snowflake";
+        s.textContent = glyphs[i % glyphs.length];
+        s.style.left = Math.random() * 100 + "vw";
+        s.style.fontSize = (9 + Math.random() * 9) + "px";
+        s.style.animationDuration = (7 + Math.random() * 8) + "s";
+        s.style.animationDelay = (-Math.random() * 10) + "s";
+        layer.appendChild(s);
+      }
+    }
+
     function applyTheme() {
       document.body.classList.toggle("light", !state.dark);
+      document.body.classList.toggle("newyear", Boolean(state.newYear));
       document.documentElement.lang = state.lang;
       const meta = document.getElementById("meta-theme-color");
       if (meta) meta.setAttribute("content", state.dark ? "#111c18" : "#78c800");
+      renderSnow();
     }
 
     function applyTexts() {
-      const ids = ["brandSub","days","menuTenses","menuTensesDesc","menuTasks","menuTasksDesc","menuVocab","menuVocabDesc","menuSettings","menuSettingsDesc","titleTenses","titleTasks","titleVocab","titleSettings","filterLabel","selectAll","resetFilter","nextQuestion","vocabTip","vocabToday","fabAdd","langTitle","langSub","darkTitle","darkSub","soundTitle","soundSub","goalTitle","goalSub","resetProgress"];
-      const map = { brandSub:"ui-brand-sub", days:"ui-days", menuTenses:"ui-menu-tenses", menuTensesDesc:"ui-menu-tenses-desc", menuTasks:"ui-menu-tasks", menuTasksDesc:"ui-menu-tasks-desc", menuVocab:"ui-menu-vocab", menuVocabDesc:"ui-menu-vocab-desc", menuSettings:"ui-menu-settings", menuSettingsDesc:"ui-menu-settings-desc", titleTenses:"ui-title-tenses", titleTasks:"ui-title-tasks", titleVocab:"ui-title-vocab", titleSettings:"ui-title-settings", filterLabel:"ui-filter-label", selectAll:"btn-select-all", resetFilter:"btn-reset-filter", nextQuestion:"btn-next", vocabTip:"ui-vocab-tip", vocabToday:"ui-vocab-today", fabAdd:"ui-fab-add", langTitle:"ui-lang-title", langSub:"ui-lang-sub", darkTitle:"ui-dark-title", darkSub:"ui-dark-sub", soundTitle:"ui-sound-title", soundSub:"ui-sound-sub", goalTitle:"ui-goal-title", goalSub:"ui-goal-sub", resetProgress:"btn-reset-progress" };
+      const ids = ["brandSub","days","menuTenses","menuTensesDesc","menuTasks","menuTasksDesc","menuVocab","menuVocabDesc","menuSettings","menuSettingsDesc","titleTenses","titleTasks","titleVocab","titleSettings","filterLabel","selectAll","resetFilter","nextQuestion","vocabTip","vocabToday","fabAdd","langTitle","langSub","darkTitle","darkSub","nyTitle","nySub","soundTitle","soundSub","goalTitle","goalSub","resetProgress"];
+      const map = { brandSub:"ui-brand-sub", days:"ui-days", menuTenses:"ui-menu-tenses", menuTensesDesc:"ui-menu-tenses-desc", menuTasks:"ui-menu-tasks", menuTasksDesc:"ui-menu-tasks-desc", menuVocab:"ui-menu-vocab", menuVocabDesc:"ui-menu-vocab-desc", menuSettings:"ui-menu-settings", menuSettingsDesc:"ui-menu-settings-desc", titleTenses:"ui-title-tenses", titleTasks:"ui-title-tasks", titleVocab:"ui-title-vocab", titleSettings:"ui-title-settings", filterLabel:"ui-filter-label", selectAll:"btn-select-all", resetFilter:"btn-reset-filter", nextQuestion:"btn-next", vocabTip:"ui-vocab-tip", vocabToday:"ui-vocab-today", fabAdd:"ui-fab-add", langTitle:"ui-lang-title", langSub:"ui-lang-sub", darkTitle:"ui-dark-title", darkSub:"ui-dark-sub", nyTitle:"ui-ny-title", nySub:"ui-ny-sub", soundTitle:"ui-sound-title", soundSub:"ui-sound-sub", goalTitle:"ui-goal-title", goalSub:"ui-goal-sub", resetProgress:"btn-reset-progress" };
       ids.forEach(k => { const el = document.getElementById(map[k]); if (el) el.textContent = t(k); });
       document.getElementById("mode-grammar").textContent = t("modeGrammar");
       document.getElementById("mode-translate").textContent = t("modeTranslate");
@@ -950,6 +1016,7 @@
       if (name === "settings") {
         document.getElementById("select-lang").value = state.lang;
         document.getElementById("toggle-dark").checked = state.dark;
+        document.getElementById("toggle-newyear").checked = Boolean(state.newYear);
         document.getElementById("toggle-sound").checked = state.sound;
         document.getElementById("select-goal").value = String(state.goal);
       }
@@ -1208,6 +1275,7 @@
     function updateSettings() {
       state.lang = document.getElementById("select-lang").value;
       state.dark = document.getElementById("toggle-dark").checked;
+      state.newYear = document.getElementById("toggle-newyear").checked;
       state.sound = document.getElementById("toggle-sound").checked;
       state.goal = parseInt(document.getElementById("select-goal").value, 10) || 30;
       applyTheme(); applyTexts(); refreshMenuUI(); renderTenses(currentTenseTab); renderChips(); renderTask(); renderVocab(); saveState();
