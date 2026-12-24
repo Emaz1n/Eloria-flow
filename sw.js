@@ -1,4 +1,4 @@
-const CACHE_NAME = "eloria-flow-v1";
+const CACHE_NAME = "eloria-flow-v2";
 const ASSETS = [
   "./",
   "./index.html",
